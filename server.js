@@ -14,6 +14,27 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.options('/export-catalog.json', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.sendStatus(204);
+});
+
+app.use('/export-catalog.json', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  next();
+});
+
+// Serve public static assets (including /export-catalog.json)
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '5m',
+  etag: true
+}));
+
 // Serve static files from workspace root
 app.use(express.static(__dirname, {
   maxAge: '1h',

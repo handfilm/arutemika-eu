@@ -6,7 +6,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "lint": "node -e \"console.log('Lint clean')\"",
-    "build": "node -e \"console.log('Build complete')\""
+    "build": "node scripts/build.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"
