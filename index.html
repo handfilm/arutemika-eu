@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="description" content="Arutemika — Bangladesh genuine leather goods manufacturer & EU export partner. BSCI-audited. MOQ 200 pcs. FOB Chittagong. Est. 1998.">
-<meta property="og:title" content="Arutemika — Genuine Leather | EU Export Partner">
-<meta property="og:description" content="BSCI-audited Bangladesh leather goods factory. Laptop bags, tote bags, wallets, briefcases. MOQ 200 pcs. Serving Netherlands, Germany, UK & Spain.">
-<title>Arutemika — Genuine Leather Goods | EU Export Partner</title>
+<meta name="description" content="Bangladesh genuine leather goods manufacturer & EU/China B2B export portal featuring weekly 30-style production drops, infinite catalog stream, 3D customizer, landed cost calculator, and live tracker.">
+<meta property="og:title" content="Arutemika">
+<meta property="og:description" content="Bangladesh genuine leather goods manufacturer & EU/China B2B export portal featuring weekly 30-style production drops, infinite catalog stream, 3D customizer, landed cost calculator, and live tracker.">
+<title>Arutemika</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&family=Hind+Siliguri:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -43,18 +43,28 @@
   </div>
 </div>
 
-<!-- MINIMALIST JAPAN D2C & GLOBAL B2B BRIDGE BAR -->
-<div class="jp-d2c-bridge-bar">
+<!-- DUAL-MARKET ARCHITECTURAL MICRO UTILITY LINE -->
+<div class="jp-d2c-bridge-bar" role="banner">
   <div class="jp-bridge-inner">
-    <div class="jp-bridge-left">
-      <span class="jp-hanko-mini">アルテミカ</span>
-      <span class="jp-bridge-tag">🇯🇵 TOKYO D2C</span>
-      <a href="https://arutemika.official.ec" target="_blank" rel="noopener" class="jp-bridge-link" id="bridgeBaseLink">
-        <strong>arutemika.official.ec</strong> <span>(BASE) ↗</span>
+    <div class="dual-market-lockup">
+      <a href="https://arutemika.official.ec" target="_blank" rel="noopener" class="dual-route-link tokyo-d2c" title="Direct-to-Consumer Japanese Storefront">
+        <span class="route-icon">🇯🇵</span>
+        <span class="route-label">TOKYO D2C:</span>
+        <strong class="route-domain">arutemika.official.ec ↗</strong>
+      </a>
+      <span class="dual-route-divider" aria-hidden="true">|</span>
+      <a href="#audit-proof" class="dual-route-link global-b2b" title="Global Wholesale & OEM Factory">
+        <span class="route-icon">🌐</span>
+        <span class="route-label">GLOBAL B2B:</span>
+        <strong class="route-domain">arutemika.com</strong>
       </a>
     </div>
-    <div class="jp-bridge-right">
-      <span class="jp-bridge-b2b-badge">🌐 GLOBAL B2B FACTORY: arutemika.com</span>
+    <div class="header-utility-badges">
+      <span class="header-trust-item" id="headerTrustItem1">BSCI GRADE A AUDITED</span>
+      <span class="header-trust-sep">·</span>
+      <span class="header-trust-item" id="headerTrustItem2">EST. 1998 DHAKA ATELIER</span>
+      <span class="header-trust-sep">·</span>
+      <span class="header-trust-item" id="headerTrustItem3">DHL 7–10D DISPATCH</span>
     </div>
   </div>
 </div>
@@ -79,6 +89,23 @@
     <li><a href="#rfq">RFQ</a></li>
   </ul>
   <div class="nav-right">
+    <!-- Quick Search Command Palette Trigger -->
+    <button class="nav-search-btn" onclick="openSearchModal()" title="Search catalog &amp; photos (Cmd+K)">
+      <span class="search-icon">🔍</span>
+      <span class="search-label">Search</span>
+      <kbd class="search-kbd">⌘K</kbd>
+    </button>
+
+    <!-- Global Currency Switcher -->
+    <div class="currency-toggle" id="currencyToggle">
+      <button class="curr-btn active" data-curr="USD" onclick="setCurrency('USD')">$</button>
+      <button class="curr-btn" data-curr="EUR" onclick="setCurrency('EUR')">€</button>
+      <button class="curr-btn" data-curr="GBP" onclick="setCurrency('GBP')">£</button>
+      <button class="curr-btn" data-curr="JPY" onclick="setCurrency('JPY')">¥</button>
+      <button class="curr-btn" data-curr="CNY" onclick="setCurrency('CNY')">元</button>
+    </div>
+
+    <!-- Language Toggle -->
     <div class="lang-toggle">
       <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
       <button class="lang-btn" onclick="setLang('ja',this)">日本</button>
@@ -86,6 +113,13 @@
       <button class="lang-btn" onclick="setLang('nl',this)">NL</button>
       <button class="lang-btn" onclick="setLang('de',this)">DE</button>
     </div>
+
+    <!-- Batch RFQ Cart Pill Toggle -->
+    <button class="nav-rfq-cart-btn" onclick="toggleBatchDrawer()" title="View Batch RFQ Selection">
+      <span class="cart-icon">📦</span>
+      <span class="cart-badge" id="navCartBadge">0</span>
+    </button>
+
     <a href="#rfq" class="nav-cta">
       <span data-lang="en">Request Quote</span>
       <span data-lang="ja">見積もり</span>
@@ -101,10 +135,15 @@
 
 <!-- MOBILE NAV -->
 <div class="mobile-nav" id="mobileNav">
+  <div style="padding:0.75rem 1rem;display:flex;gap:0.5rem;align-items:center;">
+    <button class="nav-search-btn" onclick="toggleMobileNav();openSearchModal()" style="width:100%;justify-content:center;">
+      <span>🔍 Search All Photos &amp; Catalog (⌘K)</span>
+    </button>
+  </div>
   <a href="https://arutemika.official.ec" target="_blank" rel="noopener" class="mobile-d2c-pill">
     <span>🇯🇵 日本公式 D2C ストア (arutemika.official.ec) ↗</span>
   </a>
-  <a href="#craft" onclick="toggleMobileNav()" style="color:var(--accent);font-weight:700;">📸 70+ Authentic Factory &amp; Craft Album</a>
+  <a href="#craft" onclick="toggleMobileNav()" style="color:var(--blue);font-weight:700;">📸 70+ Authentic Factory &amp; Craft Album</a>
   <a href="#collections" onclick="toggleMobileNav()">Weekly 30 Styles &amp; Big Collections</a>
   <a href="#footwear" onclick="toggleMobileNav()">Sneakers &amp; Loafers Showroom</a>
   <a href="#products" onclick="toggleMobileNav()">Full Product Catalogue</a>
@@ -140,11 +179,11 @@
   </div>
 
   <div class="hero-tag">
-    <span data-lang="en">Bangladesh Leather Manufacturer · EU Export Partner</span>
-    <span data-lang="nl">Bangladesh Lederproducent · EU Exportpartner</span>
-    <span data-lang="de">Bangladeschischer Lederhersteller · EU-Exportpartner</span>
-    <span data-lang="bn">বাংলাদেশ চামড়া পণ্য প্রস্তুতকারক · EU রপ্তানি অংশীদার</span>
-    <span data-lang="ja">バングラデシュの革製品メーカー · EU輸出パートナー</span>
+    <span data-lang="en">Bangladesh Leather Manufacturer · BSCI &amp; SEDEX Audited</span>
+    <span data-lang="nl">Bangladesh Lederproducent · BSCI &amp; SEDEX Gecertificeerd</span>
+    <span data-lang="de">Bangladeschischer Lederhersteller · BSCI &amp; SEDEX Geprüft</span>
+    <span data-lang="bn">বাংলাদেশ চামড়া পণ্য প্রস্তুতকারক · BSCI ও SEDEX অডিটেড</span>
+    <span data-lang="ja">1998年創業 バングラデシュ自社アトリエ 直送 OEM / ODM</span>
   </div>
 
   <div class="hero-headline">
@@ -156,23 +195,23 @@
   </div>
 
   <div class="hero-sub">
-    <span data-lang="en">Bangladesh-based leather goods manufacturer since 1998. Supplying EU wholesale buyers with BSCI-audited leather bags, laptop cases, wallets & accessories. MOQ 200 pcs. FOB Chittagong.</span>
-    <span data-lang="nl">Bangladeshse ledergoederenfabrikant since 1998. Levert EU-groothandelaren BSCI-gecertificeerde leren tassen, laptoptassen, portefeuilles en accessoires. MOQ 200 stuks. FOB Chittagong.</span>
-    <span data-lang="de">Bangladeschischer Lederwarenhersteller seit 1998. Liefert EU-Großhändlern BSCI-geprüfte Ledertaschen, Laptophüllen, Geldbörsen und Accessoires. MOQ 200 Stück. FOB Chittagong.</span>
-    <span data-lang="bn">১৯৯৮ সাল থেকে বাংলাদেশের চামড়া পণ্য প্রস্তুতকারক। EU পাইকারি ক্রেতাদের জন্য BSCI-অডিটেড লেদার ব্যাগ, ওয়ালেট ও আনুষঙ্গিক পণ্য। MOQ ২০০ পিস। FOB চট্টগ্রাম।</span>
-    <span data-lang="ja">1998年からバングラデシュの革製品メーカー。EU卸売バイヤーにBSCI認定の革バッグ、財布、アクセサリーを提供。MOQ 200個。FOBチッタゴン。</span>
+    <span data-lang="en">Enterprise B2B leather goods manufacturer since 1998. Supplying European and Japanese wholesale brands with BSCI Grade A audited leather bags, footwear & accessories. Direct factory pricing (FOB Chittagong/Dhaka) from MOQ 200 pcs. 7–10 day pre-production sample turnaround via DHL Express.</span>
+    <span data-lang="nl">Enterprise B2B ledergoederenfabrikant sinds 1998. Levert Europese en Japanse groothandelaren BSCI Grade A geauditeerde leren tassen, schoenen & accessoires. Directe fabrieksprijzen (FOB Chittagong/Dhaka) vanaf MOQ 200 stuks. 7–10 dagen pre-productie sample via DHL.</span>
+    <span data-lang="de">B2B-Lederwarenhersteller seit 1998. Beliefert europäische und japanische Großhandelsmarken mit BSCI Grade A auditierten Ledertaschen, Schuhen & Accessoires. Direkte Fabrikpreise (FOB Chittagong/Dhaka) ab MOQ 200 Stück. 7–10 Tage Musterfertigung via DHL.</span>
+    <span data-lang="bn">১৯৯৮ সাল থেকে বিশ্বস্ত চামড়া পণ্য প্রস্তুতকারক। EU ও জাপানের ক্রেতাদের জন্য BSCI ও SEDEX সার্টিফায়েড ব্যাগ ও জুতো। সরাসরি ফ্যাক্টরি মূল্য (FOB চট্টগ্রাম), MOQ ২০০ পিস।</span>
+    <span data-lang="ja">1998年創業の革製品工房。厳格な欧州・日本基準をクリアした植物タンニン鞣し革・ボックスカーフバッグ、スニーカー、財布をバングラデシュ自社工場から直送。MOQ 200個。東京ショールームから即日サンプル手配可能。公式LINEにて職人・生産ディレクターへ直接ご相談いただけます。</span>
   </div>
 
   <div class="hero-actions">
-    <a href="#rfq" class="btn-primary">
-      <span data-lang="en">Request Free Sample</span>
-      <span data-lang="nl">Gratis Monster Aanvragen</span>
-      <span data-lang="de">Kostenloses Muster Anfragen</span>
-      <span data-lang="bn">বিনামূল্যে নমুনা নিন</span>
-      <span data-lang="ja">無料サンプル依頼</span>
-    </a>
+    <button type="button" class="btn-primary" onclick="openSampleFunnelModal()">
+      <span data-lang="en">サンプル依頼 · Request Sample</span>
+      <span data-lang="nl">Sample Aanvragen (7–10 D)</span>
+      <span data-lang="de">Muster Anfordern (7–10 T)</span>
+      <span data-lang="bn">নমুনা অনুরোধ করুন (৭–১০ দিন)</span>
+      <span data-lang="ja">サンプル依頼 (7–10日でお届け)</span>
+    </button>
     <a href="#products" class="btn-secondary">
-      <span data-lang="en">View Catalogue</span>
+      <span data-lang="en">View Catalog</span>
       <span data-lang="nl">Catalogus Bekijken</span>
       <span data-lang="de">Katalog Ansehen</span>
       <span data-lang="bn">ক্যাটালগ দেখুন</span>
@@ -180,15 +219,43 @@
     </a>
   </div>
 
+  <!-- Dual Market Quick Trust Strip -->
+  <div class="hero-jp-trust-strip">
+    <div class="trust-strip-pill">
+      <span class="pill-dot">●</span>
+      <span data-lang="en">Direct Factory FOB Index</span>
+      <span data-lang="ja">東京ショールーム・即日サンプル手配</span>
+      <span data-lang="de">Direkter Fabrik-Preisindex</span>
+      <span data-lang="nl">Directe Fabrieksprijs</span>
+      <span data-lang="bn">সরাসরি ফ্যাক্টরি মূল্য</span>
+    </div>
+    <div class="trust-strip-pill">
+      <span class="pill-dot">●</span>
+      <span data-lang="en">BSCI Grade A &amp; SEDEX Certified</span>
+      <span data-lang="ja">公式LINE直接調達窓口対応</span>
+      <span data-lang="de">BSCI Note A &amp; SEDEX SMETA</span>
+      <span data-lang="nl">BSCI Graad A &amp; SEDEX</span>
+      <span data-lang="bn">BSCI ও SEDEX অডিট পাস</span>
+    </div>
+    <div class="trust-strip-pill">
+      <span class="pill-dot">●</span>
+      <span data-lang="en">MOQ 200 Pcs · 0% EU Tariff (GSP+)</span>
+      <span data-lang="ja">全数検品出荷・不良率0.1%未満</span>
+      <span data-lang="de">MOQ 200 Stk · 0% EU-Zoll</span>
+      <span data-lang="nl">MOQ 200 Stuks · 0% EU Tarief</span>
+      <span data-lang="bn">MOQ ২০০ পিস · ০% EU ট্যারিফ</span>
+    </div>
+  </div>
+
   <div class="hero-flags">
-    <span>Serving:</span>
+    <span>Direct Sourcing &amp; Export Partner:</span>
+    <span class="flag">🇯🇵</span><span>Japan (Tokyo)</span>
+    <span style="color:var(--border2)">·</span>
     <span class="flag">🇳🇱</span><span>Netherlands</span>
     <span style="color:var(--border2)">·</span>
     <span class="flag">🇩🇪</span><span>Germany</span>
     <span style="color:var(--border2)">·</span>
     <span class="flag">🇬🇧</span><span>United Kingdom</span>
-    <span style="color:var(--border2)">·</span>
-    <span class="flag">🇪🇸</span><span>Spain</span>
   </div>
 </section>
 
@@ -201,36 +268,155 @@
     <div class="stat-label" data-lang="de">Jahre Produktion</div>
     <div class="stat-label" data-lang="bn">বছরের উৎপাদন</div>
     <div class="stat-label" data-lang="ja">年の製造実績</div>
-    <div class="stat-sub">Est. 1998 · Dhaka, Bangladesh</div>
+    <div class="stat-sub">Est. 1998 · Dhaka Atelier</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">200<span class="unit">+</span></div>
+    <div class="stat-num">200<span class="unit">pcs</span></div>
     <div class="stat-label" data-lang="en">MOQ Per Style</div>
     <div class="stat-label" data-lang="nl">MOQ Per Stijl</div>
     <div class="stat-label" data-lang="de">MOQ Pro Stil</div>
     <div class="stat-label" data-lang="bn">প্রতি স্টাইলে MOQ</div>
     <div class="stat-label" data-lang="ja">スタイル毎MOQ</div>
-    <div class="stat-sub">Full grain · PU · Suede options</div>
+    <div class="stat-sub">Direct factory FOB price index</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">30<span class="unit">d</span></div>
-    <div class="stat-label" data-lang="en">Standard Lead Time</div>
-    <div class="stat-label" data-lang="nl">Standaard Levertijd</div>
-    <div class="stat-label" data-lang="de">Standard Lieferzeit</div>
-    <div class="stat-label" data-lang="bn">লিড টাইম</div>
-    <div class="stat-label" data-lang="ja">標準リードタイム</div>
-    <div class="stat-sub">Sample in 10 days</div>
+    <div class="stat-num">7–10<span class="unit">d</span></div>
+    <div class="stat-label" data-lang="en">Sample Lead Time</div>
+    <div class="stat-label" data-lang="nl">Sample Levertijd</div>
+    <div class="stat-label" data-lang="de">Muster Lieferzeit</div>
+    <div class="stat-label" data-lang="bn">নমুনা ডেলিভারি</div>
+    <div class="stat-label" data-lang="ja">試作サンプル納期</div>
+    <div class="stat-sub">DHL Express worldwide</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">24<span class="unit">h</span></div>
-    <div class="stat-label" data-lang="en">Response Time</div>
-    <div class="stat-label" data-lang="nl">Reactietijd</div>
-    <div class="stat-label" data-lang="de">Antwortzeit</div>
-    <div class="stat-label" data-lang="bn">সাড়ার সময়</div>
-    <div class="stat-label" data-lang="ja">応答時間</div>
-    <div class="stat-sub">WhatsApp · Email · Video call</div>
+    <div class="stat-num">15k<span class="unit">/mo</span></div>
+    <div class="stat-label" data-lang="en">Monthly Bag Output</div>
+    <div class="stat-label" data-lang="nl">Maandelijkse Capaciteit</div>
+    <div class="stat-label" data-lang="de">Monatliche Kapazität</div>
+    <div class="stat-label" data-lang="bn">মাসিক উৎপাদন</div>
+    <div class="stat-label" data-lang="ja">月間生産能力</div>
+    <div class="stat-sub">30 new styles weekly</div>
   </div>
 </div>
+
+<!-- FACTORY CREDIBILITY & AUDIT PROOF SECTION (ENTERPRISE TRUST) -->
+<section class="factory-audit-section reveal" id="audit-proof">
+  <div class="audit-grid-container">
+    <div class="audit-kicker-clean">ENTERPRISE COMPLIANCE &amp; CREDIBILITY</div>
+    <h2 class="audit-section-heading">Factory Credibility &amp; Global Audit Standards</h2>
+    <p class="audit-section-intro">Full institutional compliance for European luxury brands, Japanese department stores, and global B2B retailers. Zero intermediaries, direct factory pricing, and audited social governance.</p>
+    
+    <div class="audit-tiles-grid">
+      <!-- Tile 1: BSCI & Social Compliance -->
+      <div class="audit-tile-card">
+        <div class="audit-tile-top">
+          <div class="tile-badge-row">
+            <span class="tile-category-tag">SOCIAL AUDIT &amp; GOVERNANCE</span>
+            <span class="tile-status-tag">GRADE A AUDITED</span>
+          </div>
+          <h3 class="audit-tile-title">BSCI &amp; Social Compliance</h3>
+          <p class="audit-tile-desc">
+            Audited under Amfori BSCI code of conduct and SEDEX SMETA 4-Pillar. Guaranteed fair living wages, 0% child labor, certified occupational health &amp; safety, and transparent social accountability for EU &amp; Japan retail requirements.
+          </p>
+          <ul class="tile-features-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>Amfori BSCI Audit Summary Report (Annual Re-audit Passed)</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>SEDEX SMETA 4-Pillar Member Factory (Ethical Trade Audit)</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>ISO 9001:2015 Quality Management System Certified</span>
+            </li>
+          </ul>
+        </div>
+        <div class="audit-tile-bottom">
+          <button type="button" class="btn-audit-action btn-audit-outline" onclick="openAuditSummaryModal()">
+            <span>📄 Download Audit Overview (PDF)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tile 2: LWG-Certified Leather & Sustainable Tanning -->
+      <div class="audit-tile-card">
+        <div class="audit-tile-top">
+          <div class="tile-badge-row">
+            <span class="tile-category-tag">MATERIAL INTEGRITY &amp; ECO TANNING</span>
+            <span class="tile-status-tag">LWG GOLD &amp; SILVER</span>
+          </div>
+          <h3 class="audit-tile-title">LWG-Certified Leather &amp; Sustainable Tanning</h3>
+          <p class="audit-tile-desc">
+            Procuring exclusively from Leather Working Group (LWG) certified tanneries. Vegetable-tanned cowhide, supple Nappa sheepskin, and non-toxic water-based edge finishing compliant with EU REACH standards.
+          </p>
+          <ul class="tile-features-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>Vegetable-Tanned Cowhide &amp; French Box Calf Tannages</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>Nappa Sheepskin &amp; Silk Suede (Non-toxic edge finishing)</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>EU REACH Standard Compliant (0% Azo Dyes, Cr-VI Free)</span>
+            </li>
+          </ul>
+        </div>
+        <div class="audit-tile-bottom">
+          <button type="button" class="btn-audit-action btn-audit-outline" onclick="openSpecModal('tote-bag')">
+            <span>🔬 View Leather Spec &amp; Tannery Matrix</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tile 3: Production Capacity & Lead Times -->
+      <div class="audit-tile-card">
+        <div class="audit-tile-top">
+          <div class="tile-badge-row">
+            <span class="tile-category-tag">FACTORY TELEMETRY &amp; SCALE</span>
+            <span class="tile-status-tag">LIVE CAPACITY</span>
+          </div>
+          <h3 class="audit-tile-title">Production Capacity &amp; Lead Times</h3>
+          <p class="audit-tile-desc">
+            Direct artisan manufacturing with continuous weekly style drops, rapid 7–10 day pre-production specimen sampling, and industrial batch finishing.
+          </p>
+          <div class="telemetry-specs-box">
+            <div class="tel-spec-line">
+              <span class="t-lbl">FACTORY HERITAGE:</span>
+              <span class="t-val">EST. 1998 (28+ YEARS)</span>
+            </div>
+            <div class="tel-spec-line">
+              <span class="t-lbl">WEEKLY STYLE DROPS:</span>
+              <span class="t-val">30 NEW STYLES WEEKLY</span>
+            </div>
+            <div class="tel-spec-line">
+              <span class="t-lbl">MONTHLY CAPACITY:</span>
+              <span class="t-val">15,000 BAGS / MONTH</span>
+            </div>
+            <div class="tel-spec-line">
+              <span class="t-lbl">SAMPLE LEAD TIME:</span>
+              <span class="t-val" style="color:#059669; font-weight:700;">7–10 DAYS VIA DHL</span>
+            </div>
+            <div class="tel-spec-line">
+              <span class="t-lbl">BULK EX-FACTORY:</span>
+              <span class="t-val">30–45 DAYS (FOB CHITTAGONG)</span>
+            </div>
+          </div>
+        </div>
+        <div class="audit-tile-bottom">
+          <button type="button" class="btn-audit-action btn-audit-primary" onclick="openSampleFunnelModal()">
+            <span>⚡ サンプル依頼 (Request Sample) →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <!-- 70+ PHOTOS FACTORY & CRAFTSMANSHIP ATELIER (TOP POSITION) -->
 <section class="section" id="craft">
@@ -241,16 +427,37 @@
   <div class="section-sub reveal">
     Every hide graded, every stitch tested, every edge burnished. Explore 70+ authentic live photos documenting our Dhaka manufacturing facility, shoe lasting benches, bag stitching lines, and finished goods ready for export.
   </div>
-  
-  <div class="gallery-category-nav reveal">
-    <button class="gallery-pill-btn active" onclick="switchGalleryView('all', this)">📸 All 70+ Atelier Photos</button>
-    <button class="gallery-pill-btn" onclick="switchGalleryView('loafers', this)">👞 Loafers Lookbook</button>
-    <button class="gallery-pill-btn" onclick="switchGalleryView('sneakers', this)">👟 Sneakers Lookbook</button>
+
+  <!-- Pro Gallery Control Bar: Instant Live Search, Fast Categories & Layout Switcher -->
+  <div class="gallery-control-bar reveal">
+    <div class="gallery-search-wrap">
+      <span class="gallery-search-icon">🔍</span>
+      <input type="text" id="photoSearchInput" class="gallery-search-input" placeholder="Search 70+ craft photos (e.g. blake stitch, calfskin, tote, lasting)..." oninput="filterGalleryPhotos()">
+      <button class="gallery-search-clear" id="photoSearchClear" onclick="clearPhotoSearch()" style="display:none;" title="Clear search">✕</button>
+    </div>
+
+    <div class="gallery-meta-bar">
+      <div class="gallery-category-nav" id="photoCategoryNav">
+        <button class="gallery-pill-btn active" data-filter="all" onclick="switchGalleryCategory('all', this)">📸 All Atelier (75)</button>
+        <button class="gallery-pill-btn" data-filter="footwear" onclick="switchGalleryCategory('footwear', this)">👞 Footwear &amp; Lasting</button>
+        <button class="gallery-pill-btn" data-filter="bags" onclick="switchGalleryCategory('bags', this)">👜 Bags &amp; Totes</button>
+        <button class="gallery-pill-btn" data-filter="leather" onclick="switchGalleryCategory('leather', this)">✂️ Leather &amp; Clicking</button>
+        <button class="gallery-pill-btn" data-filter="finishing" onclick="switchGalleryCategory('finishing', this)">✨ Finishing &amp; Hardware</button>
+        <button class="gallery-pill-btn" data-filter="loafers" onclick="switchGalleryCategory('loafers', this)">👞 Loafers Lookbook</button>
+        <button class="gallery-pill-btn" data-filter="sneakers" onclick="switchGalleryCategory('sneakers', this)">👟 Sneakers Lookbook</button>
+      </div>
+
+      <div class="gallery-view-options">
+        <button class="layout-toggle-btn active" data-layout="masonry" onclick="setGalleryLayout('masonry', this)" title="Artistic Masonry Flow">⊞ Masonry</button>
+        <button class="layout-toggle-btn" data-layout="grid" onclick="setGalleryLayout('grid', this)" title="Uniform 4-Col Bento">▦ Bento</button>
+        <span class="gallery-live-counter" id="photoCountDisplay">75 Photos</span>
+      </div>
+    </div>
   </div>
 
-  <div class="photo-gallery reveal" id="photoGallery"></div>
-  <div class="photo-gallery reveal" id="loaferGallery" style="display:none;margin-top:1rem;"></div>
-  <div class="photo-gallery reveal" id="sneakerGallery" style="display:none;margin-top:1rem;"></div>
+  <div class="photo-gallery reveal layout-masonry" id="photoGallery"></div>
+  <div class="photo-gallery reveal layout-masonry" id="loaferGallery" style="display:none;margin-top:1rem;"></div>
+  <div class="photo-gallery reveal layout-masonry" id="sneakerGallery" style="display:none;margin-top:1rem;"></div>
 
   <div class="reveal" id="galleryLoadMoreWrap" style="text-align:center;margin-top:2rem;">
     <button class="btn-secondary" onclick="loadAllGalleryPhotos()" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 2rem;">
@@ -868,199 +1075,452 @@
 
   <div class="products-grid reveal" id="productsGrid">
 
-    <!-- Sneaker: Minimalist Low-Top -->
-    <div class="product-card" data-category="sneakers" onclick="openSpecModal('sneaker-minimal')">
-      <img src="images/gallery/1787565013745.jpg" alt="Minimalist Leather Sneaker" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Sneakers</div>
-        <div class="product-name">MINIMALIST LOW-TOP SNEAKER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Full-Grain Box Calf</span></div>
-          <div class="spec-row"><span class="spec-key">Sole</span><span class="spec-val">Stitched Margom Cupsole</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$22–$28 / pair</span></div>
+    <!-- 1. Vegetable-Tanned Soft Calfskin Bag -->
+    <div class="product-card jp-artisan-card" data-category="bags" data-id="bag-veg-tan">
+      <div class="jp-card-img-wrap">
+        <img src="1000022137.jpeg" alt="Vegetable-Tanned Soft Calfskin Bag" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">8 SPI SADDLE STITCH</span>
+          <span class="macro-badge">BURNISHED EDGES</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">ARTISANAL HANDBAG</span>
+          <span class="jp-card-leather">1.6mm Veg-Tan French Calfskin</span>
+        </div>
+        <h3 class="jp-card-title">Vegetable-Tanned Soft Calfskin Bag</h3>
+        <p class="jp-card-desc">Supple full-grain calfskin with structured base welt, microsuede lining, solid brass hardware, and hand-creased edge profiles.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Thread:</span> <strong>8 SPI Serafil Linen</strong></div>
+          <div class="macro-cue-item"><span>🔒 Hardware:</span> <strong>Solid Japanese Brass</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="28.50" data-usd-high="42.00">$28.50 – $42.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('tote-bag')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('veg-tan-handbag')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Sneaker: Retro Court Trainer -->
-    <div class="product-card" data-category="sneakers" onclick="openSpecModal('sneaker-court')">
-      <img src="images/gallery/1787565140109.jpg" alt="Retro Court Trainer" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Sneakers</div>
-        <div class="product-name">RETRO COURT TRAINER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Nappa &amp; Suede Panels</span></div>
-          <div class="spec-row"><span class="spec-key">Sole</span><span class="spec-val">Natural Gum Rubber</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$24–$30 / pair</span></div>
+    <!-- 2. Architectural Full-Grain Tote -->
+    <div class="product-card jp-artisan-card" data-category="bags" data-id="tote-bag">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787557025434.jpg" alt="Architectural Full-Grain Tote" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">REINFORCED WELT</span>
+          <span class="macro-badge">RAW-CUT HANDLES</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">SHOULDER TOTE</span>
+          <span class="jp-card-leather">1.8mm Full-Grain Natural Cowhide</span>
+        </div>
+        <h3 class="jp-card-title">Architectural Full-Grain Tote</h3>
+        <p class="jp-card-desc">Clean minimalist geometry with double-riveted drop handles, reinforced base structure, and internal zip organizer pouch.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Stitch:</span> <strong>Reinforced Double Run</strong></div>
+          <div class="macro-cue-item"><span>🔒 Base:</span> <strong>Protective Brass Feet</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="32.00" data-usd-high="46.00">$32.00 – $46.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('tote-bag')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('arch-tote')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Sneaker: Luxury Runner -->
-    <div class="product-card" data-category="sneakers" onclick="openSpecModal('sneaker-runner')">
-      <img src="images/gallery/1787565223331.jpg" alt="Luxury Leather Runner" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Sneakers</div>
-        <div class="product-name">LUXURY LEATHER RUNNER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Veg-Tan &amp; Nubuck</span></div>
-          <div class="spec-row"><span class="spec-key">Midsole</span><span class="spec-val">Lightweight Sculpted EVA</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">250 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$26–$34 / pair</span></div>
+    <!-- 3. Saddle-Stitch Executive Bifold Wallet -->
+    <div class="product-card jp-artisan-card" data-category="accessories" data-id="wallet-bifold">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787574036435.jpg" alt="Saddle-Stitch Executive Bifold Wallet" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">HAND-CREASED SLOTS</span>
+          <span class="macro-badge">RFID SHIELD</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">SMALL ACCESSORIES</span>
+          <span class="jp-card-leather">Box Calf &amp; Veg-Tan Kip</span>
+        </div>
+        <h3 class="jp-card-title">Saddle-Stitch Executive Bifold Wallet</h3>
+        <p class="jp-card-desc">Slim 8-pocket profile with precision skived turned edges, Japanese electromagnetic RFID blocker, and debossed serial badge.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Edge:</span> <strong>Giardini 4-Layer Glaze</strong></div>
+          <div class="macro-cue-item"><span>🔒 Capacity:</span> <strong>8 Cards + Cash Divider</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="11.50" data-usd-high="16.00">$11.50 – $16.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('wallet-bifold')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('exec-bifold')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Loafer: Classic Penny Loafer -->
-    <div class="product-card" data-category="loafers" onclick="openSpecModal('loafer-penny')">
-      <img src="images/gallery/1787565346234.jpg" alt="Heritage Penny Loafer" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Loafers</div>
-        <div class="product-name">HERITAGE PENNY LOAFER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Aniline Calfskin</span></div>
-          <div class="spec-row"><span class="spec-key">Construction</span><span class="spec-val">Blake Stitched / Leather</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$28–$36 / pair</span></div>
+    <!-- 4. Hand-Braided Nappa Crossbody Bag -->
+    <div class="product-card jp-artisan-card" data-category="bags" data-id="bag-nappa-braid">
+      <div class="jp-card-img-wrap">
+        <img src="1000022118.jpeg" alt="Hand-Braided Nappa Crossbody Bag" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">HAND-WOVEN 7MM STRIPS</span>
+          <span class="macro-badge">YKK EXCELLA</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">CROSSBODY BAG</span>
+          <span class="jp-card-leather">Ultra-Supple Sheepskin Nappa</span>
+        </div>
+        <h3 class="jp-card-title">Hand-Braided Nappa Crossbody Bag</h3>
+        <p class="jp-card-desc">Artisanal seamless woven body crafted by senior leather weavers. Adjustable tubular strap with hand-cast brass hardware fasteners.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Weave:</span> <strong>Intrecciato Precision</strong></div>
+          <div class="macro-cue-item"><span>🔒 Hardware:</span> <strong>YKK Excella Gold Zipper</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="34.00" data-usd-high="48.00">$34.00 – $48.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('tote-bag')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('nappa-crossbody')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Loafer: Sovereign Horsebit Loafer -->
-    <div class="product-card" data-category="loafers" onclick="openSpecModal('loafer-horsebit')">
-      <img src="images/gallery/1787565452471.jpg" alt="Sovereign Horsebit Loafer" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Loafers</div>
-        <div class="product-name">SOVEREIGN HORSEBIT LOAFER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Hardware</span><span class="spec-val">Gold / Silver Horsebit</span></div>
-          <div class="spec-row"><span class="spec-key">Sole</span><span class="spec-val">Channeled Leather Sole</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$30–$38 / pair</span></div>
+    <!-- 5. Structured Executive Laptop Briefcase -->
+    <div class="product-card jp-artisan-card" data-category="business" data-id="laptop-bag">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787550810891.jpg" alt="Executive Leather Laptop Bag" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">PADDED 16" SLEEVE</span>
+          <span class="macro-badge">DOUBLE PULLERS</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">BUSINESS ATELIER</span>
+          <span class="jp-card-leather">Top-Grain Aniline Cowhide</span>
+        </div>
+        <h3 class="jp-card-title">Structured Executive Laptop Briefcase</h3>
+        <p class="jp-card-desc">Padded shock-absorbent laptop compartment, trolley sleeve strap, detachable leather shoulder sling, and waterproof lining.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Stitch:</span> <strong>8 SPI Box Gusset</strong></div>
+          <div class="macro-cue-item"><span>🔒 Fit:</span> <strong>13" to 16" MacBook Pro</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="26.00" data-usd-high="38.00">$26.00 – $38.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('laptop-bag')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('laptop-briefcase')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Loafer: Belgian Suede Tassel Loafer -->
-    <div class="product-card" data-category="loafers" onclick="openSpecModal('loafer-tassel')">
-      <img src="images/gallery/1787565530184.jpg" alt="Belgian Suede Tassel Loafer" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Loafers</div>
-        <div class="product-name">BELGIAN TASSEL LOAFER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Silk Calf Suede</span></div>
-          <div class="spec-row"><span class="spec-key">Details</span><span class="spec-val">Braided Collar &amp; Tassels</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$29–$37 / pair</span></div>
+    <!-- 6. Flapover Saddle Messenger Bag -->
+    <div class="product-card jp-artisan-card" data-category="business" data-id="file-bag">
+      <div class="jp-card-img-wrap">
+        <img src="1000022119.jpeg" alt="Flapover Saddle Messenger Bag" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">OILED PULL-UP</span>
+          <span class="macro-badge">ROLLER BUCKLES</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">HERITAGE MESSENGER</span>
+          <span class="jp-card-leather">2.0mm Oiled Pull-Up Cowhide</span>
+        </div>
+        <h3 class="jp-card-title">Flapover Saddle Messenger Bag</h3>
+        <p class="jp-card-desc">Rich patina-developing oiled leather with heavy gauge Serafil stitching, quick-release magnetic under-buckles, and twin gussets.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Thread:</span> <strong>Heavy Serafil Gauge 15</strong></div>
+          <div class="macro-cue-item"><span>🔒 Buckles:</span> <strong>Cast Solid Brass Rollers</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="35.00" data-usd-high="49.00">$35.00 – $49.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('file-bag')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('arch-tote')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Loafer: Commando Lug Sole Loafer -->
-    <div class="product-card" data-category="loafers" onclick="openSpecModal('loafer-lug')">
-      <img src="images/gallery/1787565728682.jpg" alt="Commando Lug Sole Loafer" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Footwear · Loafers</div>
-        <div class="product-name">COMMANDO LUG LOAFER</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Leather</span><span class="spec-val">Polished Brush-Off</span></div>
-          <div class="spec-row"><span class="spec-key">Outsole</span><span class="spec-val">Vibram-Grade Commando Lug</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pairs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$31–$39 / pair</span></div>
+    <!-- 7. French Box Calf Minimalist Sneaker -->
+    <div class="product-card jp-artisan-card" data-category="sneakers" data-id="sneaker-minimal">
+      <div class="jp-card-img-wrap">
+        <img src="1000022138.jpeg" alt="Minimalist Leather Sneaker" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">MARGOM CUPSOLE</span>
+          <span class="macro-badge">CALFSKIN LINING</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">LUXURY FOOTWEAR</span>
+          <span class="jp-card-leather">1.4mm Full-Grain Box Calf</span>
+        </div>
+        <h3 class="jp-card-title">French Box Calf Minimalist Sneaker</h3>
+        <p class="jp-card-desc">Italian Margom stitched cupsole with full cowhide glove lining, waxed cotton laces, and removable high-density arch support insole.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Stitch:</span> <strong>360° Sidewall Stitched</strong></div>
+          <div class="macro-cue-item"><span>🔒 Sole:</span> <strong>Abrasion-Proof Rubber</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="24.50" data-usd-high="28.00">$24.50 – $28.00 / pr</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pairs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('sneaker-minimal')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('minimalist-sneaker')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Laptop Bag -->
-    <div class="product-card" data-category="business" onclick="openSpecModal('laptop-bag')">
-      <img src="images/gallery/1787550810891.jpg" alt="Executive Leather Laptop Bag" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Business Series</div>
-        <div class="product-name">EXECUTIVE LAPTOP BAG</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">Full-Grain / PU</span></div>
-          <div class="spec-row"><span class="spec-key">Fits</span><span class="spec-val">13" · 15.6" · 17"</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pcs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$18–$26 / pc</span></div>
+    <!-- 8. Heritage Penny Loafer -->
+    <div class="product-card jp-artisan-card" data-category="loafers" data-id="loafer-penny">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787565346234.jpg" alt="Heritage Penny Loafer" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">BLAKE STITCHED</span>
+          <span class="macro-badge">LEATHER OUTSOLE</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">CLASSIC FOOTWEAR</span>
+          <span class="jp-card-leather">Aniline French Calfskin</span>
+        </div>
+        <h3 class="jp-card-title">Heritage Blake Penny Loafer</h3>
+        <p class="jp-card-desc">Full Blake stitched channeled leather sole with stacked heel and rubber dove-tail insert. Classic hand-moccasin stitched apron.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Sole:</span> <strong>Channeled Blake Stitch</strong></div>
+          <div class="macro-cue-item"><span>🔒 Heel:</span> <strong>Stacked Leather Dovetail</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="28.00" data-usd-high="36.00">$28.00 – $36.00 / pr</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pairs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('loafer-penny')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('penny-loafer')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Executive Briefcase -->
-    <div class="product-card" data-category="business" onclick="openSpecModal('file-bag')">
-      <img src="images/gallery/1787552013314.jpg" alt="Leather File Bag Briefcase" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Business Series</div>
-        <div class="product-name">SLIM ATTACHE BRIEFCASE</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">Top Grain Cowhide</span></div>
-          <div class="spec-row"><span class="spec-key">Hardware</span><span class="spec-val">YKK Excella Zippers</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pcs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$21–$29 / pc</span></div>
+    <!-- 9. Sovereign Horsebit Loafer -->
+    <div class="product-card jp-artisan-card" data-category="loafers" data-id="loafer-horsebit">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787565452471.jpg" alt="Sovereign Horsebit Loafer" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">BRASS HORSEBIT</span>
+          <span class="macro-badge">POLISHED CALF</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">LUXURY FOOTWEAR</span>
+          <span class="jp-card-leather">Polished Brush-Off Calf</span>
+        </div>
+        <h3 class="jp-card-title">Sovereign Horsebit Loafer</h3>
+        <p class="jp-card-desc">Sleek Italian silhouette adorned with electroplated gold/silver solid cast horsebit bridge. Hand-stained channeled outsole.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Lining:</span> <strong>Full Glove Calfskin</strong></div>
+          <div class="macro-cue-item"><span>🔒 Bit:</span> <strong>Non-Tarnish Cast Brass</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="30.00" data-usd-high="38.00">$30.00 – $38.00 / pr</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pairs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('loafer-horsebit')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('penny-loafer')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Tote Bag -->
-    <div class="product-card" data-category="bags" onclick="openSpecModal('tote-bag')">
-      <img src="images/gallery/1787557025434.jpg" alt="Leather Tote Bag" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Bag Series</div>
-        <div class="product-name">ARTISANAL LEATHER TOTE</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">Full Grain · Suede Base</span></div>
-          <div class="spec-row"><span class="spec-key">Capacity</span><span class="spec-val">S · M · L (Structured)</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pcs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$16–$24 / pc</span></div>
+    <!-- 10. Urban Leather Commuter Backpack -->
+    <div class="product-card jp-artisan-card" data-category="bags" data-id="backpack">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787561410420.jpg" alt="Urban Leather Backpack" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">WATER-RESISTANT</span>
+          <span class="macro-badge">AIR-MESH BACK</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">URBAN COMMUTE</span>
+          <span class="jp-card-leather">Full-Grain Waterproof Cowhide</span>
+        </div>
+        <h3 class="jp-card-title">Urban Leather Commuter Backpack</h3>
+        <p class="jp-card-desc">Anatomical padded leather shoulder straps with breathable spacer mesh, dual drink bottle pockets, and separate tech compartment.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Strap:</span> <strong>Load-Bearing Bar Tacks</strong></div>
+          <div class="macro-cue-item"><span>🔒 Zippers:</span> <strong>YKK Waterproof Reverse</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="28.00" data-usd-high="40.00">$28.00 – $40.00 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('backpack')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('arch-tote')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Wallet -->
-    <div class="product-card" data-category="accessories" onclick="openSpecModal('wallet-bifold')">
-      <img src="images/gallery/1787574036435.jpg" alt="Leather Wallet" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Accessories</div>
-        <div class="product-name">BIFOLD RFID WALLET</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">Full-Grain Italian Calf</span></div>
-          <div class="spec-row"><span class="spec-key">Features</span><span class="spec-val">RFID Shield · 8 Card Slots</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pcs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$6–$11 / pc</span></div>
+    <!-- 11. Braided Leather Key Ring & Card Sleeve -->
+    <div class="product-card jp-artisan-card" data-category="accessories" data-id="accessory-key">
+      <div class="jp-card-img-wrap">
+        <img src="1787574154554.jpg" alt="Braided Leather Key Ring & Card Sleeve" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">SOLID BRASS HOOK</span>
+          <span class="macro-badge">BEESWAX FINISH</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">LEATHER GOODS</span>
+          <span class="jp-card-leather">Vegetable-Tanned Bridle Leather</span>
+        </div>
+        <h3 class="jp-card-title">Braided Leather Key Ring &amp; Card Sleeve</h3>
+        <p class="jp-card-desc">Hand-braided leather loop with Japanese heavy-duty brass spring shackle, matching slim 3-slot card sleeve, gift boxed.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Edge:</span> <strong>Japanese Tokonole Burnish</strong></div>
+          <div class="macro-cue-item"><span>🔒 Hook:</span> <strong>Solid Cast Brass Shackle</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="4.50" data-usd-high="7.50">$4.50 – $7.50 / pc</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 300 pcs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('wallet-bifold')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('exec-bifold')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
-    <!-- Leather Backpack -->
-    <div class="product-card" data-category="bags" onclick="openSpecModal('backpack')">
-      <img src="images/gallery/1787561410420.jpg" alt="Urban Leather Backpack" class="product-img">
-      <div class="product-overlay"><div class="product-overlay-btn">Inspect Specs →</div></div>
-      <div class="product-info">
-        <div class="product-cat">Bag Series</div>
-        <div class="product-name">URBAN LEATHER BACKPACK</div>
-        <div class="product-specs">
-          <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">Water-Resistant Cowhide</span></div>
-          <div class="spec-row"><span class="spec-key">Laptop Sleeve</span><span class="spec-val">Padded 16" Compartment</span></div>
-          <div class="spec-row"><span class="spec-key">MOQ</span><span class="spec-val">200 pcs/style</span></div>
-          <div class="spec-row"><span class="spec-key">Est. FOB</span><span class="spec-val" style="color:var(--accent);font-weight:bold;">$25–$35 / pc</span></div>
+    <!-- 12. Retro Court Trainer Mix-Media -->
+    <div class="product-card jp-artisan-card" data-category="sneakers" data-id="sneaker-court">
+      <div class="jp-card-img-wrap">
+        <img src="images/gallery/1787565140109.jpg" alt="Retro Court Trainer" class="product-img jp-card-img" loading="lazy" onload="handleImgLoad(this)">
+        <div class="jp-card-macro-tag">
+          <span class="macro-badge">NATURAL GUM SOLE</span>
+          <span class="macro-badge">SUEDE &amp; NAPPA</span>
+        </div>
+      </div>
+      <div class="jp-card-body">
+        <div class="jp-card-meta-row">
+          <span class="jp-card-cat">COURT TRAINER</span>
+          <span class="jp-card-leather">Silk Calf Suede &amp; Nappa</span>
+        </div>
+        <h3 class="jp-card-title">Retro Court Trainer Mix-Media</h3>
+        <p class="jp-card-desc">Perforated toe vamp with tonal suede overlay panels, gum rubber outsole, Strobel flexibility, and terry toweling collar.</p>
+        
+        <div class="jp-card-macro-cues">
+          <div class="macro-cue-item"><span>🧵 Upper:</span> <strong>Dual Tone Overlay Stitch</strong></div>
+          <div class="macro-cue-item"><span>🔒 Outsole:</span> <strong>Vulcanized Gum Compound</strong></div>
+        </div>
+
+        <div class="jp-card-pricing-row">
+          <div class="jp-price-wrap">
+            <span class="jp-price-label">FOB TIER:</span>
+            <span class="jp-price-val" data-usd-base="24.00" data-usd-high="30.00">$24.00 – $30.00 / pr</span>
+          </div>
+          <div class="jp-moq-badge">MOQ 200 pairs</div>
+        </div>
+
+        <div class="jp-card-actions">
+          <button type="button" class="btn-card-spec" onclick="openSpecModal('sneaker-court')">Request Spec Sheet</button>
+          <button type="button" class="btn-card-proto" onclick="openSampleFunnelForStyle('minimalist-sneaker')">Order Specimen Proto ($85 Flat)</button>
         </div>
       </div>
     </div>
 
   </div>
+
 </section>
 
 <!-- 3D STUDIO CRAFT & BESPOKE CUSTOMIZER -->
@@ -1102,6 +1562,16 @@
         <span class="slider-label">360° Orbit</span>
         <input type="range" id="orbitSlider" min="0" max="360" value="35" oninput="onOrbitSliderChange(this.value)" class="orbit-slider">
         <span class="slider-val" id="orbitDegText">35°</span>
+      </div>
+
+      <!-- Pro Camera Angle Presets -->
+      <div class="stage-angle-presets">
+        <span class="preset-label">Camera Angle:</span>
+        <button class="stage-preset-btn active" data-angle="35" onclick="set3DAnglePreset(35, this)">3/4 View</button>
+        <button class="stage-preset-btn" data-angle="0" onclick="set3DAnglePreset(0, this)">Side Profile</button>
+        <button class="stage-preset-btn" data-angle="90" onclick="set3DAnglePreset(90, this)">Top Down</button>
+        <button class="stage-preset-btn" data-angle="180" onclick="set3DAnglePreset(180, this)">Rear Heel</button>
+        <button class="stage-preset-btn" data-angle="270" onclick="set3DAnglePreset(270, this)">Outsole Tread</button>
       </div>
     </div>
 
@@ -1200,8 +1670,9 @@
           <div>• BSCI-Audited Facility · EU REACH Compliant</div>
         </div>
         <div class="summary-cta-grid">
-          <button class="btn-primary" onclick="transferCustomizerToRFQ()">Transfer Specs to RFQ →</button>
-          <button class="btn-secondary" onclick="downloadTechPackSummary()">Download Tech Pack PDF</button>
+          <button class="btn-primary" onclick="addCustomConfigToBatchRFQ()">+ Add Configured Model to Batch RFQ</button>
+          <button class="btn-secondary" onclick="transferCustomizerToRFQ()">Transfer Specs to RFQ Form →</button>
+          <button class="btn-secondary" onclick="downloadTechPackSummary()">Download Tech Pack PDF / PNG</button>
         </div>
       </div>
 
@@ -1319,16 +1790,61 @@
   </div>
 </section>
 
-<!-- LIGHTBOX (shared, populated by JS) -->
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
-  <button class="lightbox-prev" onclick="navLightbox(-1)" aria-label="Previous photo">‹</button>
-  <button class="lightbox-next" onclick="navLightbox(1)" aria-label="Next photo">›</button>
-  <div class="lightbox-img-wrap">
-    <img id="lightboxImg" src="" alt="">
-    <div class="lightbox-counter" id="lightboxCounter"></div>
-    <div class="lightbox-actions">
-      <a class="lightbox-wa" id="lightboxWaBtn" href="#" target="_blank">💬 WHATSAPP THIS PHOTO</a>
+<!-- PRO CINEMA LIGHTBOX (Deep Zoom Loupe, Filmstrip Carousel & Atelier Specs) -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lightbox-header-bar">
+    <div class="lightbox-title-wrap">
+      <span class="lightbox-hanko">職人本革</span>
+      <span class="lightbox-counter" id="lightboxCounter">Factory Craftsmanship Shot</span>
+    </div>
+    <div class="lightbox-top-actions">
+      <button class="lightbox-tool-btn" id="lightboxZoomBtn" onclick="toggleLightboxZoom()" title="Toggle 2x Grain Zoom (Z)">
+        <span class="tool-icon">🔍</span>
+        <span class="tool-text">Zoom 2x</span>
+      </button>
+      <button class="lightbox-tool-btn" id="lightboxSpecToggleBtn" onclick="toggleLightboxSpec()" title="Toggle Atelier Specifications">
+        <span class="tool-icon">ℹ️</span>
+        <span class="tool-text">Atelier Specs</span>
+      </button>
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close Lightbox (ESC)">✕</button>
+    </div>
+  </div>
+
+  <button class="lightbox-prev" onclick="navLightbox(-1)" aria-label="Previous photo (Left Arrow)">‹</button>
+  <button class="lightbox-next" onclick="navLightbox(1)" aria-label="Next photo (Right Arrow)">›</button>
+
+  <div class="lightbox-stage-container">
+    <div class="lightbox-img-wrap" id="lightboxImgWrap">
+      <img id="lightboxImg" src="" alt="Factory Craftsmanship Shot" draggable="false">
+      <div class="lightbox-zoom-hint" id="lightboxZoomHint">Click or drag to inspect leather grain &amp; stitches</div>
+    </div>
+
+    <!-- Atelier Spec & Workshop Station Drawer -->
+    <div class="lightbox-spec-panel" id="lightboxSpecPanel">
+      <div class="spec-panel-header">
+        <h4>DHAKA ATELIER TELEMETRY</h4>
+        <span class="spec-live-dot">● LIVE STATION</span>
+      </div>
+      <div class="spec-panel-desc" id="lightboxSpecDesc">
+        Full-grain cowhide clicking and pattern grading bench with millimeter tolerance calibration.
+      </div>
+      <div class="spec-panel-grid">
+        <div><span class="sp-k">Station</span><span class="sp-v" id="lbSpecStation">Bench #04 · Assembly</span></div>
+        <div><span class="sp-k">Leather</span><span class="sp-v" id="lbSpecLeather">French Box Calfskin</span></div>
+        <div><span class="sp-k">Machine</span><span class="sp-v" id="lbSpecMachine">Blake Rapid 360°</span></div>
+        <div><span class="sp-k">Standards</span><span class="sp-v" id="lbSpecStandard">BSCI · REACH Passed</span></div>
+      </div>
+      <div class="spec-panel-actions">
+        <button class="btn-primary" onclick="addCurrentPhotoToRFQ()" id="lbAddToRfqBtn" style="width:100%;font-size:11px;padding:9px 12px;">+ Add This Style to Batch RFQ</button>
+        <a class="lightbox-wa" id="lightboxWaBtn" href="#" target="_blank">💬 Inquire on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Filmstrip Thumbnail Carousel -->
+  <div class="lightbox-filmstrip-bar">
+    <div class="lightbox-filmstrip" id="lightboxFilmstrip">
+      <!-- Populated dynamically by script.js -->
     </div>
   </div>
 </div>
@@ -2096,15 +2612,111 @@
   </div>
 </div>
 
-<!-- BATCH SAMPLE & TECH PACK SELECTION FLOATING DRAWER -->
-<div class="batch-rfq-drawer" id="batchDrawer">
-  <div class="batch-drawer-info">
-    <span>📦</span>
-    <span><strong id="batchCountDisplay">0</strong> Styles Selected for Tech Pack RFQ</span>
+<!-- PRO BATCH SAMPLE & TECH PACK SLIDE-OUT DRAWER -->
+<div class="batch-drawer-backdrop" id="batchDrawerBackdrop" onclick="closeBatchDrawer()"></div>
+<div class="batch-rfq-drawer pro-drawer" id="batchDrawer">
+  <div class="batch-drawer-header">
+    <div class="batch-drawer-title-wrap">
+      <span class="batch-drawer-icon">📦</span>
+      <div>
+        <h3 class="batch-drawer-h3">Tech Pack &amp; Sample RFQ Tray</h3>
+        <span class="batch-drawer-sub"><span id="batchCountDisplay">0</span> styles selected for batch sourcing</span>
+      </div>
+    </div>
+    <button class="batch-drawer-close" onclick="closeBatchDrawer()" aria-label="Close drawer">✕</button>
   </div>
-  <div style="display:flex;gap:0.5rem;">
-    <button class="batch-drawer-btn" onclick="openBatchRFQ()">Submit Batch RFQ →</button>
-    <button class="stage-tool-btn" onclick="clearBatchRFQ()" style="color:#fff;border-color:rgba(255,255,255,0.3);">Clear</button>
+
+  <!-- Selected Items List -->
+  <div class="batch-items-container" id="batchItemsList">
+    <div class="batch-empty-state">
+      <div style="font-size:36px;margin-bottom:8px;">📁</div>
+      <div style="font-weight:700;color:var(--ink);">Your RFQ Tray is Empty</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Click "+ Add to Batch RFQ" on any sneaker, loafer, or bag to build your technical quotation.</div>
+    </div>
+  </div>
+
+  <!-- Batch Summary & Actions -->
+  <div class="batch-drawer-footer">
+    <div class="batch-total-row">
+      <span class="b-tot-lbl">ESTIMATED FOB SUBTOTAL:</span>
+      <span class="b-tot-val" id="batchSubtotalDisplay">$0.00</span>
+    </div>
+    <div class="batch-moq-notice">
+      <span>✓ 0% EU GSP+ Tariff · 7–10 Day Pre-Production Samples · BSCI Audited</span>
+    </div>
+    <div class="batch-actions-grid">
+      <button class="batch-drawer-btn" onclick="openBatchRFQ()">Auto-Fill Full RFQ Form →</button>
+      <button class="batch-wa-btn" onclick="shareBatchViaWhatsApp()">Share to WhatsApp 💬</button>
+      <button class="batch-cn-btn" onclick="copyBatchToWeChat()">复制为微信清单 📋</button>
+      <button class="batch-clear-btn" onclick="clearBatchRFQ()">Clear Tray</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING COMPARING BAR (When 2+ items selected for comparison) -->
+<div class="compare-floating-bar" id="compareFloatingBar" style="display:none;">
+  <div class="compare-bar-left">
+    <span>⚖️</span>
+    <span><strong id="compareCountDisplay">0</strong> / 3 Styles Selected for Comparison</span>
+  </div>
+  <div style="display:flex;gap:0.5rem;align-items:center;">
+    <button class="compare-bar-view-btn" onclick="openCompareModal()">Compare Side-by-Side 🔍</button>
+    <button class="compare-bar-clear-btn" onclick="clearCompare()">✕</button>
+  </div>
+</div>
+
+<!-- SIDE-BY-SIDE STYLE COMPARISON MODAL -->
+<div class="spec-modal" id="compareModal" role="dialog" aria-modal="true" style="display:none;">
+  <div class="spec-modal-backdrop" onclick="closeCompareModal()"></div>
+  <div class="spec-modal-card compare-modal-card">
+    <button class="spec-modal-close" onclick="closeCompareModal()" aria-label="Close compare modal">✕</button>
+    <div class="compare-modal-header">
+      <span class="spec-modal-badge">B2B SOURCING COMPARISON MATRIX</span>
+      <h3 class="spec-modal-title">Side-by-Side Technical Specification Compare</h3>
+      <div class="spec-modal-ref">Compare leather grades, sole constructions, FOB pricing tiers, and landed costs</div>
+    </div>
+
+    <div class="compare-table-wrapper" id="compareTableWrapper">
+      <!-- Generated dynamically by script.js -->
+    </div>
+
+    <div class="compare-modal-footer">
+      <button class="btn-primary" onclick="requestQuoteForComparedStyles()" style="padding:10px 24px;">Request Batch Quote For All Compared Styles →</button>
+      <button class="btn-secondary" onclick="closeCompareModal()">Close Matrix</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRO COMMAND PALETTE / QUICK SEARCH MODAL (Cmd+K) -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" style="display:none;">
+  <div class="search-modal-backdrop" onclick="closeSearchModal()"></div>
+  <div class="search-modal-box">
+    <div class="search-modal-header">
+      <span class="search-modal-icon">🔍</span>
+      <input type="text" id="commandSearchInput" class="search-modal-input" placeholder="Type to search styles, leathers, photos, codes (e.g. SNK-01, Margom, Tote, Blake)..." oninput="handleCommandSearch(this.value)">
+      <kbd class="search-modal-esc" onclick="closeSearchModal()">ESC</kbd>
+    </div>
+
+    <div class="search-quick-tags">
+      <span>Quick filters:</span>
+      <button class="sq-tag" onclick="fillSearchKeyword('Sneaker')">👟 Sneakers</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Loafer')">👞 Loafers</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Briefcase')">💼 Briefcases</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Tote')">👜 Totes</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Wallet')">👛 Wallets</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Blake')">📐 Blake Stitch</button>
+      <button class="sq-tag" onclick="fillSearchKeyword('Calfskin')">🐂 Box Calf</button>
+    </div>
+
+    <div class="search-results-list" id="commandSearchResults">
+      <!-- Populated dynamically by script.js -->
+    </div>
+
+    <div class="search-modal-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+      <span><kbd>ESC</kbd> to exit</span>
+      <span>Arutemika Live Master Catalog</span>
+    </div>
   </div>
 </div>
 
@@ -2168,14 +2780,311 @@
   </div>
 </div>
 
-<!-- FLOATING WHATSAPP -->
-<a href="https://wa.me/8801974518600?text=Hi%20Arutemika%2C%20I%20am%20interested%20in%20your%20leather%20goods." class="wa-float" target="_blank" title="WhatsApp Us">💬</a>
+<!-- ============================================================
+     1. PINNED MOBILE BOTTOM ACTION DOCK (FROSTED GLASS)
+     - Resolves mobile viewport & z-index collisions
+     - No overlapping floating action widgets
+     ============================================================ -->
+<div class="mobile-bottom-dock" id="mobileBottomDock" role="region" aria-label="Mobile Quick Actions">
+  <div class="mobile-dock-inner">
+    <!-- Left Action: LINE / WhatsApp Direct -->
+    <button type="button" class="dock-pill-direct" onclick="openDirectContactModal()" aria-label="LINE or WhatsApp Direct">
+      <svg class="dock-icon" viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
+        <path d="M12 2C6.48 2 2 6.03 2 11c0 2.87 1.5 5.42 3.84 7.02l-.97 3.58 3.73-1.63C9.57 20.37 10.76 20.6 12 20.6c5.52 0 10-4.03 10-9s-4.48-9-10-9z"/>
+      </svg>
+      <span class="dock-label">LINE / WhatsApp Direct</span>
+    </button>
+    <!-- Right Action: High-contrast primary CTA: サンプル依頼 (Request Sample) / View Catalog -->
+    <button type="button" class="dock-cta-primary" onclick="openSampleFunnelModal()" aria-label="サンプル依頼 (Request Sample)">
+      <span class="dock-cta-main">サンプル依頼 (Request Sample)</span>
+      <span class="dock-cta-sub">DHL 7–10D Express · Tokyo &amp; Global</span>
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     2. MULTI-STEP SAMPLE ORDER FUNNEL SLIDE-OVER MODAL
+     - Step 1: Select Prototype Type (Stock Atelier vs Custom Tech-Pack)
+     - Step 2: Delivery & Logistics (DHL Express 7–10D turnaround)
+     - Step 3: Direct Contact & Channel (WhatsApp, LINE, Email)
+     ============================================================ -->
+<div class="sample-funnel-backdrop" id="sampleFunnelBackdrop" onclick="closeSampleFunnelModal()"></div>
+<div class="sample-funnel-drawer" id="sampleFunnelDrawer" role="dialog" aria-modal="true" aria-labelledby="funnelDrawerTitle">
+  <div class="funnel-drawer-header">
+    <div class="funnel-header-left">
+      <div class="funnel-step-badge" id="funnelStepBadge">STEP 1 OF 3 · PROTOTYPE SPECIFICATION</div>
+      <h3 class="funnel-title" id="funnelDrawerTitle">サンプル依頼 · Request Specimen Sample</h3>
+      <p class="funnel-subtitle">7–10 Day Dispatch via DHL Express Worldwide from Dhaka Atelier</p>
+    </div>
+    <button class="funnel-close-btn" onclick="closeSampleFunnelModal()" aria-label="Close sample modal">✕</button>
+  </div>
+
+  <!-- Stepper progress bar -->
+  <div class="funnel-progress-track">
+    <div class="funnel-progress-bar" id="funnelProgressBar" style="width: 33.33%;"></div>
+  </div>
+
+  <div class="funnel-steps-container">
+    <!-- Step 1: Select Prototype Type -->
+    <div class="funnel-step active" id="funnelStep1">
+      <h4 class="step-heading">1. Select Prototype Type (試作タイプ選択)</h4>
+      <p class="step-desc">Choose between an existing atelier archive specimen or submit buyer tech-pack specifications.</p>
+      
+      <div class="proto-type-grid">
+        <div class="proto-type-card active" id="protoCardStock" onclick="selectProtoType('stock', this)">
+          <div class="proto-type-content">
+            <div class="proto-radio-circle">●</div>
+            <div>
+              <div class="proto-type-name">Stock Atelier Sample (カタログ現物)</div>
+              <div class="proto-type-sub">Pre-developed factory specimen from our archive. Dispatched within 3–5 days. Flat $85 specimen fee (credited upon bulk production order).</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="proto-type-card" id="protoCardCustom" onclick="selectProtoType('custom', this)">
+          <div class="proto-type-content">
+            <div class="proto-radio-circle">○</div>
+            <div>
+              <div class="proto-type-name">Custom Buyer Tech-Pack (カスタム仕様書)</div>
+              <div class="proto-type-sub">Bespoke OEM/ODM prototyping tailored to your dimensions, CAD blueprints, custom leather grain, and private-label hardware molds.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-form-group" id="stockStyleSelectWrap" style="margin-top: 1.25rem;">
+        <label class="funnel-form-label">Select Atelier Style / Category:</label>
+        <select class="funnel-form-select" id="sampleSelectedStyle" onchange="updateSelectedSampleStyle(this.value)">
+          <option value="veg-tan-handbag" selected>Vegetable-Tanned Soft Calfskin Bag ($28.50–$42.00 / pc · $85 sample)</option>
+          <option value="arch-tote">Architectural Full-Grain Tote ($32.00–$46.00 / pc · $85 sample)</option>
+          <option value="exec-bifold">Saddle-Stitch Executive Bifold Wallet ($11.50–$16.00 / pc · $85 sample)</option>
+          <option value="nappa-crossbody">Hand-Braided Nappa Crossbody ($34.00–$48.00 / pc · $85 sample)</option>
+          <option value="laptop-briefcase">Structured Executive Laptop Briefcase ($26.00–$38.00 / pc · $85 sample)</option>
+          <option value="minimalist-sneaker">French Box Calf Minimalist Sneaker ($24.50–$28.00 / pr · $85 sample)</option>
+          <option value="penny-loafer">Blake Stitched Heritage Penny Loafer ($28.00–$36.00 / pr · $85 sample)</option>
+          <option value="horsebit-loafer">Sovereign Horsebit Loafer ($30.00–$38.00 / pr · $85 sample)</option>
+        </select>
+      </div>
+
+      <div class="funnel-form-group" id="customTechPackWrap" style="display:none; margin-top: 1.25rem;">
+        <label class="funnel-form-label">Tech-Pack Specifications / Leather Requirements:</label>
+        <textarea class="funnel-form-textarea" id="customTechPackNotes" placeholder="Describe your leather preference (French box calf, veg-tan, sheep nappa), dimensions, hardware finish (brass/silver), target MOQ, and upload reference links..."></textarea>
+      </div>
+
+      <div class="funnel-nav-row">
+        <span></span>
+        <button type="button" class="btn-funnel-next" onclick="goToFunnelStep(2)">Continue to Delivery &amp; Logistics →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Delivery & Logistics -->
+    <div class="funnel-step" id="funnelStep2" style="display:none;">
+      <h4 class="step-heading">2. Delivery &amp; Logistics (配送・納期設定)</h4>
+      <p class="step-desc">All pre-production specimen prototypes are carefully boxed in our Dhaka facility and shipped worldwide via DHL Express.</p>
+      
+      <div class="logistics-info-banner">
+        <div class="log-badge">⚡ DHL EXPRESS PRIORITY AIR COURIER</div>
+        <div class="log-text">
+          <strong>Guaranteed 7–10 Days Door-to-Door Turnaround</strong> (Tokyo, Amsterdam, Frankfurt, London, Paris, New York). Air-waybill tracking numbers sent upon departure.
+        </div>
+      </div>
+
+      <div class="funnel-form-grid" style="margin-top: 1.25rem;">
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">Destination Country / Region:</label>
+          <select class="funnel-form-select" id="sampleCountry">
+            <option value="Japan" selected>🇯🇵 Japan (Tokyo / Osaka / Nagoya) - 6-8 Days</option>
+            <option value="Netherlands">🇳🇱 Netherlands (Amsterdam / Rotterdam) - 7-9 Days</option>
+            <option value="Germany">🇩🇪 Germany (Frankfurt / Berlin / Munich) - 7-9 Days</option>
+            <option value="UK">🇬🇧 United Kingdom (London / Manchester) - 7-9 Days</option>
+            <option value="France">🇫🇷 France (Paris / Lyon) - 7-9 Days</option>
+            <option value="Other">🌍 Other Global Destination (DHL Express Priority)</option>
+          </select>
+        </div>
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">Courier Billing Preference:</label>
+          <select class="funnel-form-select" id="courierBillingPref">
+            <option value="flat" selected>Arutemika DHL Express Flat Rate ($35)</option>
+            <option value="own">Charge to Buyer's DHL / FedEx / UPS Account</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="funnel-nav-row">
+        <button type="button" class="btn-funnel-prev" onclick="goToFunnelStep(1)">← Back to Prototype</button>
+        <button type="button" class="btn-funnel-next" onclick="goToFunnelStep(3)">Continue to Contact &amp; Dispatch →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Direct Contact & Channel -->
+    <div class="funnel-step" id="funnelStep3" style="display:none;">
+      <h4 class="step-heading">3. Direct Contact &amp; Dispatch Channel (連絡先・発注チャネル)</h4>
+      <p class="step-desc">Enter your business information. Select your preferred communication channel for instant order confirmation and tech-pack exchange.</p>
+
+      <div class="funnel-form-grid">
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">Company / Brand Name:</label>
+          <input type="text" class="funnel-form-input" id="sampleCompany" placeholder="e.g. Atelier Tanaka / Amsterdam Goods B.V." required>
+        </div>
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">Contact Person:</label>
+          <input type="text" class="funnel-form-input" id="sampleName" placeholder="e.g. Kenji Sato / Lars van Dijk" required>
+        </div>
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">Work Email:</label>
+          <input type="email" class="funnel-form-input" id="sampleEmail" placeholder="buyer@company.com" required>
+        </div>
+        <div class="funnel-form-group">
+          <label class="funnel-form-label">WhatsApp or Mobile Phone:</label>
+          <input type="tel" class="funnel-form-input" id="samplePhone" placeholder="+81 90 ... / +31 6 ...">
+        </div>
+      </div>
+
+      <!-- Action Choice: WhatsApp, LINE, or Instant Web Submission -->
+      <div class="dispatch-actions-box">
+        <div class="dispatch-label">Select Immediate Procurement Channel:</div>
+        <div class="dispatch-buttons-grid">
+          <button type="button" class="btn-dispatch-line" onclick="submitSampleFunnel('line')">
+            <span class="icon">💬</span>
+            <div class="txt">
+              <strong>LINEで即時相談・依頼</strong>
+              <span>Tokyo &amp; Japan direct LINE desk</span>
+            </div>
+          </button>
+          <button type="button" class="btn-dispatch-wa" onclick="submitSampleFunnel('whatsapp')">
+            <span class="icon">📱</span>
+            <div class="txt">
+              <strong>WhatsApp Direct RFQ</strong>
+              <span>Global B2B live production desk</span>
+            </div>
+          </button>
+        </div>
+        <button type="button" class="btn-dispatch-email" onclick="submitSampleFunnel('email')">
+          ⚡ Submit Formal Specimen Request (Instant Confirmation)
+        </button>
+      </div>
+
+      <div class="funnel-nav-row" style="margin-top: 1rem;">
+        <button type="button" class="btn-funnel-prev" onclick="goToFunnelStep(2)">← Back to Logistics</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Success confirmation screen -->
+    <div class="funnel-step" id="funnelStepSuccess" style="display:none; text-align:center; padding: 2.5rem 1rem;">
+      <div class="success-icon" style="font-size: 48px; margin-bottom: 0.75rem; color:#059669;">✓</div>
+      <h3 style="font-family:var(--font-display); font-size:24px; color:var(--ink); margin-bottom:0.5rem;">Sample Request Registered</h3>
+      <p style="font-size:13.5px; color:var(--ink-muted); max-width:440px; margin:0 auto 1.5rem; line-height:1.6;" id="funnelSuccessMessage">
+        Your specimen sample request has been registered. Reference Token: <strong id="funnelTokenDisplay">ART-SMP-2026-881</strong>. Our Dhaka atelier manager will confirm DHL dispatch details within 4 hours.
+      </p>
+      <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" onclick="closeSampleFunnelModal()">Return to Catalog</button>
+        <button type="button" class="btn-secondary" onclick="openDirectContactModal()">Direct Chat Desk</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     3. FACTORY AUDIT OVERVIEW MODAL (BSCI & SEDEX)
+     ============================================================ -->
+<div class="audit-modal-backdrop" id="auditSummaryBackdrop" onclick="closeAuditSummaryModal()"></div>
+<div class="audit-modal-card" id="auditSummaryModal" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle" style="display:none;">
+  <button class="audit-modal-close" onclick="closeAuditSummaryModal()" aria-label="Close audit modal">✕</button>
+  <div class="audit-modal-header">
+    <div class="audit-header-badge">OFFICIAL COMPLIANCE REPORT</div>
+    <h3 class="audit-modal-title" id="auditModalTitle">Amfori BSCI &amp; SEDEX SMETA Audit Summary</h3>
+    <p class="audit-modal-sub">Dhaka Manufacturing Facility · Audited &amp; Certified for EU &amp; Japan B2B Export</p>
+  </div>
+
+  <div class="audit-metrics-grid">
+    <div class="audit-metric-box">
+      <span class="aud-k">BSCI SOCIAL AUDIT</span>
+      <span class="aud-v" style="color:#059669;">GRADE A (PASSED)</span>
+      <span class="aud-n">Zero non-compliances</span>
+    </div>
+    <div class="audit-metric-box">
+      <span class="aud-k">SEDEX SMETA</span>
+      <span class="aud-v">4-PILLAR CERTIFIED</span>
+      <span class="aud-n">Health, safety, labor &amp; environment</span>
+    </div>
+    <div class="audit-metric-box">
+      <span class="aud-k">CHILD LABOR POLICY</span>
+      <span class="aud-v">0% STRICT POLICY</span>
+      <span class="aud-n">Biometric age verification</span>
+    </div>
+    <div class="audit-metric-box">
+      <span class="aud-k">LEATHER SUSTAINABILITY</span>
+      <span class="aud-v">LWG RATED</span>
+      <span class="aud-n">100% EU REACH compliant</span>
+    </div>
+  </div>
+
+  <div class="audit-details-prose">
+    <h4>Audit Summary &amp; Governance Highlights:</h4>
+    <ul>
+      <li><strong>Fair Labor Compensation:</strong> Wages surpass regional statutory minimums with overtime premiums strictly monitored per ILO standards.</li>
+      <li><strong>Workplace Safety &amp; Health:</strong> Dedicated emergency evacuation routes, chemical eyewash stations, certified ventilation, and full PPE.</li>
+      <li><strong>Environmental Stewardship:</strong> Modern closed-circuit water filtration, zero discharge of untreated effluent, and water-based non-toxic adhesives.</li>
+      <li><strong>Traceability:</strong> Batch-coded leather hides tracing back to LWG-certified gold/silver tanneries.</li>
+    </ul>
+  </div>
+
+  <div class="audit-modal-actions">
+    <button type="button" class="btn-primary" onclick="downloadAuditOverviewPDF()">
+      📥 Download Complete Audit Certificate PDF (Instant)
+    </button>
+    <button type="button" class="btn-secondary" onclick="closeAuditSummaryModal()">
+      Close Report
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     4. DIRECT CONTACT MODAL (LINE & WHATSAPP)
+     ============================================================ -->
+<div class="audit-modal-backdrop" id="directContactBackdrop" onclick="closeDirectContactModal()"></div>
+<div class="audit-modal-card direct-chat-modal" id="directContactModal" role="dialog" aria-modal="true" aria-labelledby="directChatTitle" style="display:none; max-width:480px;">
+  <button class="audit-modal-close" onclick="closeDirectContactModal()" aria-label="Close direct contact modal">✕</button>
+  <div style="text-align:center; margin-bottom:1.25rem;">
+    <div style="font-size:36px; margin-bottom:0.5rem;">🤝</div>
+    <h3 class="audit-modal-title" id="directChatTitle">Direct Factory Communication Desk</h3>
+    <p class="audit-modal-sub">Connect directly with our Tokyo representative or Dhaka factory production manager.</p>
+  </div>
+
+  <div class="direct-channels-stack">
+    <!-- Channel 1: LINE -->
+    <a href="https://line.me/R/ti/p/@arutemika" target="_blank" rel="noopener" class="direct-channel-card line-card">
+      <div class="dc-icon">💬</div>
+      <div class="dc-info">
+        <strong>公式LINE (LINE Official Tokyo Desk)</strong>
+        <span>日本語対応・東京ショールーム即日サンプル・見積もり相談</span>
+      </div>
+      <span class="dc-arrow">↗</span>
+    </a>
+
+    <!-- Channel 2: WhatsApp -->
+    <a href="https://wa.me/8801974518600?text=Hello%20Arutemika%2C%20I%20am%20inquiring%20about%20leather%20goods%20production%20and%20samples." target="_blank" rel="noopener" class="direct-channel-card wa-card">
+      <div class="dc-icon">📱</div>
+      <div class="dc-info">
+        <strong>WhatsApp Direct (+880 1974-518600)</strong>
+        <span>Global wholesale &amp; OEM direct factory line · 24h response</span>
+      </div>
+      <span class="dc-arrow">↗</span>
+    </a>
+
+    <!-- Channel 3: WeChat -->
+    <button type="button" class="direct-channel-card wechat-card" onclick="closeDirectContactModal(); openWeChatModal();">
+      <div class="dc-icon">🇨🇳</div>
+      <div class="dc-info">
+        <strong>微信商务对接 (WeChat ID: arutemika_leather)</strong>
+        <span>中文商务代表直接沟通 · 视频验厂与打样安排</span>
+      </div>
+      <span class="dc-arrow">QR ↗</span>
+    </button>
+  </div>
+</div>
 
 <script src="script.js"></script>
-<script>
-  window.MULTI_AI_ENDPOINT = "https://the-o.himon.workers.dev";
-  window.MULTI_AI_STREAM = true;
-</script>
-<script src="https://bot.handsandhead.com/chat-widget.js"></script>
 </body>
 </html>
+
