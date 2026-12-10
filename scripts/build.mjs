@@ -10,7 +10,7 @@ const distDir = path.join(rootDir, 'dist');
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
-const rootFiles = ['index.html', 'style.css', 'script.js', 'CNAME'];
+const rootFiles = ['index.html', 'style.css', 'script.js, marketplace-b2b.js', 'CNAME'];
 for (const file of rootFiles) {
   const src = path.join(rootDir, file);
   if (fs.existsSync(src)) {
