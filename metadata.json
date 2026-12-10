@@ -1,0 +1,8 @@
+{
+  "name": "Arutemika",
+  "description": "Bangladesh genuine leather goods manufacturer & EU/China B2B export portal featuring weekly 30-style production drops, infinite catalog stream, 3D customizer, landed cost calculator, and live tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
