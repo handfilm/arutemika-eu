@@ -1,0 +1,538 @@
+﻿/* Arutemika Genuine Leather Export Giant — Scoped (.aru-*), Zero Italics */
+.aru-root, .aru-root * {
+  box-sizing: border-box;
+  font-style: normal !important;
+}
+
+.aru-root {
+  --aru-bg: #050507;
+  --aru-panel: #0b0b10;
+  --aru-border: rgba(255, 255, 255, 0.11);
+  --aru-gold: #d4af37;
+  --aru-crimson: #e11d48;
+  --aru-text: #f4f4f5;
+  --aru-muted: #a1a1aa;
+  width: 100%;
+  background: var(--aru-bg);
+  color: var(--aru-text);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  border-bottom: 1px solid var(--aru-border);
+  position: relative;
+  z-index: 20;
+}
+
+/* SHEIN-Inspired Sticky Command Bar */
+.aru-cmdbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(5, 5, 7, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--aru-border);
+  padding: 12px clamp(14px, 3.5vw, 48px);
+}
+
+.aru-cmd-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.aru-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.aru-brand-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 3px 7px;
+  border: 1px solid var(--aru-gold);
+  color: var(--aru-gold);
+  letter-spacing: 0.14em;
+}
+
+.aru-search-wrap {
+  flex: 1 1 280px;
+  max-width: 520px;
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #0d0d14;
+}
+
+.aru-search {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.aru-search-btn {
+  padding: 0 14px;
+  background: var(--aru-gold);
+  color: #050507;
+  border: none;
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.aru-rfq-btn {
+  padding: 9px 14px;
+  background: var(--aru-crimson);
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.aru-cats {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.aru-cats::-webkit-scrollbar { display: none; }
+
+.aru-cat-btn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  background: #0d0d14;
+  border: 1px solid var(--aru-border);
+  color: #d4d4d8;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.aru-cat-btn:hover { border-color: var(--aru-gold); color: #ffffff; }
+.aru-cat-btn.is-active { background: var(--aru-gold); border-color: var(--aru-gold); color: #050507; }
+
+/* Container */
+.aru-wrap {
+  padding: clamp(24px, 4vw, 52px) clamp(14px, 3.5vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(34px, 5vw, 60px);
+}
+
+/* Etsy-Style 6-Tile Mosaic + 2 Spotlight Hero */
+.aru-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.aru-mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 175px;
+  gap: 8px;
+  padding: 10px;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.16), rgba(212, 175, 55, 0.08));
+  border: 1px solid rgba(225, 29, 72, 0.35);
+}
+
+.aru-mosaic-tile {
+  position: relative;
+  overflow: hidden;
+  background: #0e0e15;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+.aru-mosaic-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.aru-mosaic-tile:hover img { transform: scale(1.07); }
+
+.aru-hero-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.aru-spot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.aru-spot-card {
+  position: relative;
+  height: 205px;
+  background: var(--aru-panel);
+  border: 1px solid var(--aru-border);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.aru-spot-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.86);
+  transition: transform 0.45s ease;
+}
+
+.aru-spot-card:hover img { transform: scale(1.05); }
+
+.aru-fob-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  background: rgba(5, 5, 7, 0.88);
+  border: 1px solid var(--aru-gold);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.aru-hero-copy {
+  padding: 16px;
+  background: var(--aru-panel);
+  border: 1px solid var(--aru-border);
+}
+
+.aru-kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--aru-gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.aru-h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.35rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.aru-lead {
+  margin: 8px 0 14px;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--aru-muted);
+}
+
+.aru-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aru-btn-gold {
+  padding: 9px 15px;
+  background: var(--aru-gold);
+  color: #050507;
+  border: 1px solid var(--aru-gold);
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.aru-btn-ghost {
+  padding: 9px 15px;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Section Headers */
+.aru-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--aru-border);
+  padding-bottom: 10px;
+}
+
+.aru-h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.aru-sec-meta {
+  font-size: 0.64rem;
+  color: var(--aru-gold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Etsy Curated Picks (2 Big + Callout + 6 Compact Grid) */
+.aru-curated-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(220px, 0.72fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.aru-big-card {
+  position: relative;
+  height: 270px;
+  background: var(--aru-panel);
+  border: 1px solid var(--aru-border);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.aru-big-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.8);
+  transition: transform 0.55s ease;
+}
+
+.aru-big-card:hover img { transform: scale(1.05); }
+
+.aru-big-label {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.aru-callout {
+  padding: 18px;
+  background: linear-gradient(160deg, #101018, #07070c);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Compact 6-Column Export Grid */
+.aru-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.aru-sku-card {
+  background: var(--aru-panel);
+  border: 1px solid var(--aru-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.aru-sku-card:hover { border-color: var(--aru-gold); transform: translateY(-2px); }
+
+.aru-sku-img {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #0d0d14;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.aru-sku-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aru-sku-body {
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aru-sku-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aru-sku-spec {
+  font-size: 0.58rem;
+  color: var(--aru-muted);
+}
+
+.aru-sku-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.aru-sku-fob {
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: var(--aru-gold);
+}
+
+.aru-pin {
+  padding: 4px 7px;
+  background: #14141f;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.56rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.aru-pin.is-pinned {
+  background: var(--aru-crimson);
+  border-color: var(--aru-crimson);
+}
+
+/* Inside Dhaka Floor — 3-Col Authentic Manufacturing Proof */
+.aru-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.aru-proof-card {
+  background: var(--aru-panel);
+  border: 1px solid var(--aru-border);
+  overflow: hidden;
+}
+
+.aru-proof-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) brightness(0.86);
+}
+
+.aru-proof-body {
+  padding: 14px;
+}
+
+.aru-proof-title {
+  margin: 4px 0 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.aru-proof-desc {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: var(--aru-muted);
+}
+
+/* RFQ Drawer Modal */
+#aru-rfq-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 2, 5, 0.92);
+  backdrop-filter: blur(10px);
+}
+#aru-rfq-modal.is-open { display: flex; }
+
+.aru-modal-box {
+  width: min(640px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  background: #0a0a10;
+  border: 1px solid var(--aru-gold);
+  padding: 18px;
+}
+
+.aru-rfq-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--aru-border);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 1100px) {
+  .aru-hero { grid-template-columns: 1fr; }
+  .aru-curated-top { grid-template-columns: 1fr 1fr; }
+  .aru-callout { grid-column: span 2; }
+  .aru-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .aru-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 135px; }
+  .aru-curated-top { grid-template-columns: 1fr; }
+  .aru-callout { grid-column: span 1; }
+  .aru-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aru-proof-grid { grid-template-columns: 1fr; }
+}
