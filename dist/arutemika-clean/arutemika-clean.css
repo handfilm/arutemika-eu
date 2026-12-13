@@ -1,25 +1,43 @@
-﻿/* Arutemika Versatile Clean Shell — Scoped (.ac-*) + Non-Destructive Dark Polish */
+﻿/* Arutemika Lightweight + Bold Titles + Native Features Restored (.ac-*) */
 body.ac-active {
-  background: #060609 !important;
+  background: #050507 !important;
   color: #f4f4f5 !important;
-  padding-top: 64px !important;
+  padding-top: 0 !important;
 }
 
-.ac-hidden-page, .ac-dup-hidden { display: none !important; }
+.ac-hidden-page, .ac-dup-hidden, .ac-lazy-hidden { display: none !important; }
 
-/* Sticky Clean Navbar + Dropdown */
+/* Restore Original Header/Nav (Language, Currency, 3D Studio, Landed Cost, Tracker) in Sleek Dark Mode */
+body.ac-active header,
+body.ac-active nav {
+  display: flex !important;
+  background: #0a0a10 !important;
+  color: #f4f4f5 !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28) !important;
+  box-shadow: none !important;
+}
+
+body.ac-active header a,
+body.ac-active header button,
+body.ac-active nav a,
+body.ac-active nav button {
+  color: #f4f4f5 !important;
+}
+
+/* Clean Page Switcher + Dropdown Bar (Sticky below native feature bar) */
 #ac-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 64px;
-  z-index: 2147483000;
-  background: rgba(6, 6, 9, 0.96);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 2147482000;
+  background: rgba(5, 5, 7, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(14px, 4vw, 44px);
+  gap: 10px;
+  padding: 10px clamp(14px, 4vw, 44px);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -30,64 +48,63 @@ body.ac-active {
   color: #ffffff;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-weight: 900;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   letter-spacing: 0.14em;
   cursor: pointer;
 }
 
 .ac-badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.54rem;
-  font-weight: 800;
-  padding: 3px 7px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  background: rgba(212, 175, 55, 0.14);
   border: 1px solid #d4af37;
   color: #d4af37;
   letter-spacing: 0.12em;
 }
 
-.ac-links { display: flex; align-items: center; gap: 6px; }
+.ac-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .ac-link {
   padding: 7px 12px;
   background: transparent;
-  border: 1px solid transparent;
-  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4e4e7;
   font-family: inherit;
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.16s ease;
 }
 
 .ac-link:hover, .ac-link.is-active {
-  color: #ffffff;
-  border-color: rgba(212, 175, 55, 0.55);
-  background: rgba(212, 175, 55, 0.1);
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #050507 !important;
 }
 
 .ac-link-cta {
-  background: #e11d48;
-  color: #ffffff !important;
+  background: #e11d48 !important;
   border-color: #e11d48 !important;
+  color: #ffffff !important;
 }
 
 /* Dropdown */
 .ac-drop { position: relative; }
 .ac-drop-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 4px);
   left: 0;
   min-width: 210px;
   background: #0c0c12;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+  border: 1px solid #d4af37;
   padding: 6px;
   display: none;
   flex-direction: column;
   gap: 3px;
-  z-index: 2147483001;
+  z-index: 2147482001;
 }
 .ac-drop:hover .ac-drop-menu { display: flex; }
 
@@ -97,215 +114,147 @@ body.ac-active {
   padding: 8px 11px;
   background: transparent;
   border: none;
-  color: #e4e4e7;
+  color: #ffffff;
   font-family: inherit;
   font-size: 0.64rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
 }
-.ac-drop-item:hover { background: #d4af37; color: #060609; }
+.ac-drop-item:hover { background: #d4af37; color: #050507; }
 
-/* SHEIN-Style Sticky Category & View Switcher Bar */
+/* Compact Category & View Bar */
 #ac-subbar {
-  position: sticky;
-  top: 64px;
-  z-index: 2147482900;
-  background: rgba(10, 10, 16, 0.95);
-  backdrop-filter: blur(10px);
+  background: #0b0b11;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 10px clamp(14px, 4vw, 44px);
+  padding: 9px clamp(14px, 4vw, 44px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   font-family: 'JetBrains Mono', monospace;
 }
 
-.ac-pills, .ac-views {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 6px;
-  scrollbar-width: none;
-}
+.ac-pills, .ac-views { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
 .ac-pills::-webkit-scrollbar { display: none; }
 
 .ac-pill {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  background: #12121b;
+  padding: 6px 11px;
+  background: #141420;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #d4d4d8;
+  color: #e4e4e7;
   font-family: inherit;
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.16s ease;
 }
-.ac-pill:hover { border-color: #d4af37; color: #fff; }
-.ac-pill.is-active { background: #d4af37; border-color: #d4af37; color: #060609; }
+.ac-pill.is-active { background: #d4af37; border-color: #d4af37; color: #050507; }
 
-/* Hero Slider (Clean, Compact, Less Text) */
+/* Ultra-Bold Titles & Crisp Color Contrast Across Whole App */
+body.ac-active h1,
+body.ac-active h2,
+body.ac-active h3 {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.03em !important;
+  color: #ffffff !important;
+  text-transform: uppercase;
+}
+
+body.ac-active section {
+  content-visibility: auto;
+  contain-intrinsic-size: 420px;
+  background-color: #050507 !important;
+  color: #e4e4e7 !important;
+}
+
+/* Hero Slider — Bold & Lightweight */
 #ac-hero {
   position: relative;
   width: 100%;
-  height: clamp(380px, 58vh, 540px);
+  height: clamp(360px, 54vh, 500px);
   overflow: hidden;
-  background: #050508;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: 'JetBrains Mono', monospace;
+  background: #050507;
+  border-bottom: 2px solid #d4af37;
 }
 
-.ac-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+.ac-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 .ac-slide.is-active { opacity: 1; pointer-events: auto; }
-.ac-slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.42) contrast(1.08); }
+.ac-slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.38) contrast(1.1); }
 
 .ac-slide-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(95deg, rgba(5,5,8,0.92) 0%, rgba(5,5,8,0.5) 55%, transparent 100%);
+  background: linear-gradient(95deg, rgba(5,5,7,0.95) 0%, rgba(5,5,7,0.55) 58%, transparent 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(22px, 5vw, 64px);
-  max-width: 760px;
+  padding: clamp(20px, 5vw, 60px);
+  max-width: 780px;
 }
 
-.ac-slide-kicker { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.2em; color: #d4af37; margin-bottom: 8px; }
-.ac-slide-title {
-  margin: 0;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: clamp(1.85rem, 4.5vw, 3.4rem);
-  font-weight: 900;
-  line-height: 0.96;
-  letter-spacing: -0.03em;
-  color: #fff;
-}
-.ac-slide-desc { margin: 12px 0 18px; font-size: 0.76rem; line-height: 1.55; color: #d4d4d8; max-width: 520px; }
+.ac-slide-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.2em; color: #d4af37; margin-bottom: 8px; }
+.ac-slide-title { font-size: clamp(2rem, 4.8vw, 3.6rem) !important; line-height: 0.94 !important; margin: 0 !important; }
+.ac-slide-desc { margin: 12px 0 18px; font-size: 0.78rem; line-height: 1.5; color: #d4d4d8; max-width: 520px; }
 .ac-slide-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .ac-btn-primary {
-  padding: 10px 16px; background: #d4af37; color: #060609; border: 1px solid #d4af37;
-  font-family: inherit; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.12em; cursor: pointer;
+  padding: 10px 18px; background: #d4af37; color: #050507; border: none;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.12em; cursor: pointer;
 }
 .ac-btn-outline {
-  padding: 10px 16px; background: rgba(6,6,9,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-  font-family: inherit; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; cursor: pointer;
+  padding: 10px 18px; background: rgba(5,5,7,0.75); color: #fff; border: 1px solid #e11d48;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.12em; cursor: pointer;
 }
 
-.ac-hero-dots { position: absolute; left: clamp(22px, 5vw, 64px); bottom: 18px; z-index: 5; display: flex; gap: 8px; }
-.ac-dot { width: 30px; height: 4px; background: rgba(255,255,255,0.28); border: none; cursor: pointer; }
+.ac-hero-dots { position: absolute; left: clamp(20px, 5vw, 60px); bottom: 16px; z-index: 5; display: flex; gap: 8px; }
+.ac-dot { width: 32px; height: 4px; background: rgba(255,255,255,0.28); border: none; cursor: pointer; }
 .ac-dot.is-active { background: #d4af37; }
 
-/* Home 4-Card Quick Hub */
-#ac-home-hub {
-  padding: 22px clamp(14px, 4vw, 44px);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  background: #08080d;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-family: 'JetBrains Mono', monospace;
-}
-.ac-hub-card {
-  padding: 16px; background: #0e0e16; border: 1px solid rgba(255,255,255,0.1);
-  cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease;
-}
-.ac-hub-card:hover { border-color: #d4af37; transform: translateY(-2px); }
-.ac-hub-num { font-size: 0.56rem; color: #d4af37; font-weight: 800; letter-spacing: 0.16em; }
-.ac-hub-t { font-family: 'Space Grotesk', sans-serif; font-size: 0.96rem; font-weight: 900; margin: 5px 0 3px; color: #fff; }
-.ac-hub-d { font-size: 0.64rem; color: #a1a1aa; line-height: 1.45; }
-
-/* === DARK-MODE CARD POLISH (Kills White Glare, Keeps Specs / 3D / Compare / Batch RFQ) === */
+/* Dark Card Polish */
 body.ac-active .product-card,
 body.ac-active .sku-card,
 body.ac-active .catalog-card,
 body.ac-active [class*="product-card"] {
-  background: #0e0e16 !important;
+  background: #0c0c14 !important;
   color: #f4f4f5 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
   border-radius: 6px !important;
-  transition: border-color 0.2s ease, transform 0.2s ease !important;
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
 }
 
-body.ac-active .product-card:hover,
-body.ac-active .sku-card:hover,
-body.ac-active .catalog-card:hover {
-  border-color: #d4af37 !important;
-  transform: translateY(-2px) !important;
-}
+/* Versatile Grids */
+.ac-grid-bento { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+.ac-grid-bento > *:first-child { grid-column: span 2 !important; grid-row: span 2 !important; }
+.ac-grid-carousel { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 14px !important; padding-bottom: 10px !important; }
+.ac-grid-carousel > * { flex: 0 0 280px !important; }
+.ac-grid-4col { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
 
-body.ac-active .product-card h3,
-body.ac-active .product-card h4,
-body.ac-active .sku-card h3,
-body.ac-active .catalog-card h3 {
-  color: #ffffff !important;
-}
-
-/* Less-Text Clean Mode: Clamp long paragraphs to 2 crisp lines */
-.ac-clamp-2 {
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
+/* Load More Button for Speed */
+.ac-load-more {
+  display: block;
+  margin: 16px auto 28px;
+  padding: 10px 22px;
+  background: #141420;
+  border: 1px solid #d4af37;
+  color: #d4af37;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
 }
-.ac-clamp-2.is-expanded {
-  -webkit-line-clamp: unset !important;
-}
+.ac-load-more:hover { background: #d4af37; color: #050507; }
 
-/* === VERSATILE PRODUCT GRID LAYOUTS === */
-/* 1. Etsy Bento Editorial Grid */
-.ac-grid-bento {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 14px !important;
-}
-.ac-grid-bento > *:first-child {
-  grid-column: span 2 !important;
-  grid-row: span 2 !important;
-}
-
-/* 2. SHEIN Horizontal Snap Carousel */
-.ac-grid-carousel {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  scroll-snap-type: x mandatory !important;
-  gap: 14px !important;
-  padding-bottom: 12px !important;
-}
-.ac-grid-carousel > * {
-  flex: 0 0 285px !important;
-  scroll-snap-align: start !important;
-}
-
-/* 3. High-Density 5-Column Grid */
-.ac-grid-5col {
-  display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-}
-
-/* 4. Classic 4-Column Spec Grid */
-.ac-grid-4col {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 14px !important;
-}
-
-@media (max-width: 1100px) {
-  .ac-grid-5col, .ac-grid-4col, .ac-grid-bento { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-}
-@media (max-width: 768px) {
-  #ac-home-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ac-grid-5col, .ac-grid-4col, .ac-grid-bento { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 900px) {
+  .ac-grid-4col, .ac-grid-bento { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .ac-grid-bento > *:first-child { grid-column: span 2 !important; grid-row: span 1 !important; }
   .ac-badge { display: none; }
 }

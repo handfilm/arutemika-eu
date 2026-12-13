@@ -1,19 +1,19 @@
 ﻿(function () {
-  if (window.__ARUTEMIKA_CLEAN_V2__) return;
-  window.__ARUTEMIKA_CLEAN_V2__ = true;
+  if (window.__ARUTEMIKA_CLEAN_V3__) return;
+  window.__ARUTEMIKA_CLEAN_V3__ = true;
 
   var SLIDES = [
     {
-      kicker: "GENUINE LEATHER EXPORT GIANT · DHAKA, BANGLADESH · EST. 1998",
+      kicker: "GENUINE LEATHER EXPORT GIANT · DHAKA, BD · EST. 1998",
       title: "FULL-GRAIN LEATHER. EUROPEAN STANDARDS.",
-      desc: "BSCI Grade A & SEDEX audited unit. 100% genuine cowhide & veg-tan leather. Zero PU.",
+      desc: "BSCI Grade A & SEDEX audited factory. 100% genuine cowhide & veg-tan leather. Zero PU.",
       primary: { label: "EXPLORE CATALOG →", page: "catalog" },
       secondary: { label: "REQUEST RFQ", page: "rfq" }
     },
     {
       kicker: "OEM & PRIVATE LABEL · MOQ 200 PCS / STYLE",
       title: "BAGS, WALLETS & FOOTWEAR.",
-      desc: "30+ factory styles weekly. Direct FOB Chittagong pricing & 7-day DHL sample dispatch.",
+      desc: "30+ styles weekly. Direct FOB Chittagong pricing & 7-day DHL Express samples.",
       primary: { label: "BROWSE LINES →", page: "catalog" },
       secondary: { label: "FACTORY FLOOR", page: "factory" }
     },
@@ -31,86 +31,67 @@
   var CURRENT_VIEW = "versatile";
   var CURRENT_SLIDE = 0;
 
+  function optimizeImages() {
+    document.querySelectorAll("img").forEach(function (img, idx) {
+      if (idx > 3) {
+        img.loading = "lazy";
+        img.decoding = "async";
+      }
+    });
+  }
+
   function classifySection(el) {
     var txt = (el.innerText || "").toLowerCase();
     var idc = ((el.id || "") + " " + (el.className || "")).toLowerCase();
-
-    // Hide legacy white hero on home since #ac-hero replaces it cleanly
-    if (txt.indexOf("genuine leather.") !== -1 && txt.indexOf("european standards.") !== -1 && txt.indexOf("bsci grade a") !== -1) {
-      el.classList.add("ac-dup-hidden");
-      return "home";
-    }
-    if (idc.indexOf("rfq") !== -1 || txt.indexOf("start your sourcing") !== -1 || txt.indexOf("let's talk business") !== -1 || txt.indexOf("request for quotation") !== -1) {
-      return "rfq";
-    }
-    if (idc.indexOf("compliance") !== -1 || txt.indexOf("eu-ready compliance") !== -1 || (txt.indexOf("bsci") !== -1 && txt.indexOf("sedex") !== -1 && txt.indexOf("eudr") !== -1)) {
-      return "compliance";
-    }
-    if (idc.indexOf("catalog") !== -1 || idc.indexOf("product") !== -1 || idc.indexOf("marketplace") !== -1 || txt.indexOf("moq 200") !== -1 || txt.indexOf("add to batch rfq") !== -1 || txt.indexOf("section ") !== -1) {
-      return "catalog";
-    }
-    if (idc.indexOf("story") !== -1 || idc.indexOf("atelier") !== -1 || idc.indexOf("factory") !== -1 || idc.indexOf("about") !== -1 || txt.indexOf("tannery") !== -1) {
-      return "factory";
-    }
+    if (idc.indexOf("rfq") !== -1 || txt.indexOf("start your sourcing") !== -1 || txt.indexOf("let's talk business") !== -1) return "rfq";
+    if (idc.indexOf("compliance") !== -1 || txt.indexOf("eu-ready compliance") !== -1 || (txt.indexOf("bsci") !== -1 && txt.indexOf("eudr") !== -1)) return "compliance";
+    if (idc.indexOf("catalog") !== -1 || idc.indexOf("product") !== -1 || idc.indexOf("marketplace") !== -1 || txt.indexOf("moq 200") !== -1 || txt.indexOf("add to batch rfq") !== -1) return "catalog";
+    if (idc.indexOf("story") !== -1 || idc.indexOf("atelier") !== -1 || idc.indexOf("factory") !== -1 || txt.indexOf("tannery") !== -1) return "factory";
     return "home";
   }
 
-  function applyVersatileGrids() {
+  function applyLightweightGrids() {
     var grids = [];
     document.querySelectorAll("div, section").forEach(function (el) {
-      if (el.closest("#ac-nav") || el.closest("#ac-hero") || el.closest("#ac-home-hub")) return;
-      var directCards = Array.from(el.children).filter(function (c) {
+      if (el.closest("#ac-nav") || el.closest("#ac-hero")) return;
+      var cards = Array.from(el.children).filter(function (c) {
         var cls = (c.className || "").toString().toLowerCase();
         return cls.indexOf("card") !== -1 || (c.querySelector("img") && (c.innerText || "").indexOf("$") !== -1);
       });
-      if (directCards.length >= 3) grids.push(el);
+      if (cards.length >= 3) grids.push({ el: el, cards: cards });
     });
     GRID_CONTAINERS = grids;
 
-    var pattern = ["ac-grid-bento", "ac-grid-carousel", "ac-grid-4col", "ac-grid-5col"];
-    GRID_CONTAINERS.forEach(function (g, i) {
-      g.classList.remove("ac-grid-bento", "ac-grid-carousel", "ac-grid-4col", "ac-grid-5col");
+    var pattern = ["ac-grid-bento", "ac-grid-carousel", "ac-grid-4col"];
+    grids.forEach(function (gObj, i) {
+      var g = gObj.el;
+      g.classList.remove("ac-grid-bento", "ac-grid-carousel", "ac-grid-4col");
       if (CURRENT_VIEW === "versatile") g.classList.add(pattern[i % pattern.length]);
       else if (CURRENT_VIEW === "bento") g.classList.add("ac-grid-bento");
       else if (CURRENT_VIEW === "carousel") g.classList.add("ac-grid-carousel");
       else g.classList.add("ac-grid-4col");
-    });
-  }
 
-  function simplifyTextAndDedupe() {
-    // 1. Clamp verbose paragraphs to 2 clean lines (click to expand anytime)
-    document.querySelectorAll("p").forEach(function (p) {
-      if (p.closest("#ac-nav") || p.closest("#ac-hero") || p.closest("#ac-home-hub")) return;
-      if ((p.innerText || "").trim().length > 130 && !p.classList.contains("ac-clamp-2")) {
-        p.classList.add("ac-clamp-2");
-        p.title = "Click to expand full details";
-        p.addEventListener("click", function () { p.classList.toggle("is-expanded"); });
-      }
-    });
-
-    // 2. Deduplicate repeated product cards
-    var seen = {};
-    document.querySelectorAll(".product-card, .sku-card, .catalog-card, [class*='product-card']").forEach(function (card) {
-      var img = card.querySelector("img");
-      var h = card.querySelector("h2, h3, h4");
-      var k = (img ? (img.getAttribute("src") || "").split("?")[0].split("/").pop().toLowerCase() : "") + "::" + (h ? (h.innerText || "").trim().toLowerCase() : "");
-      if (k.length > 5) {
-        if (seen[k]) card.classList.add("ac-dup-hidden");
-        else seen[k] = true;
+      // Cap initial visible cards to 8 per section for instant performance
+      if (!g.dataset.acPaged && gObj.cards.length > 8) {
+        g.dataset.acPaged = "1";
+        gObj.cards.slice(8).forEach(function (c) { c.classList.add("ac-lazy-hidden"); });
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ac-load-more";
+        btn.textContent = "LOAD MORE STYLES (+" + (gObj.cards.length - 8) + ")";
+        btn.onclick = function () {
+          gObj.cards.forEach(function (c) { c.classList.remove("ac-lazy-hidden"); });
+          btn.remove();
+        };
+        g.insertAdjacentElement("afterend", btn);
       }
     });
   }
 
   function filterCatalog(kw) {
-    var searchBox = document.querySelector("input[type='search'], input[placeholder*='Search' i]");
-    if (searchBox) {
-      searchBox.value = kw === "all" ? "" : kw;
-      searchBox.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    // Fallback direct card filter if native search isn't bound
     var q = (kw === "all" ? "" : kw).toLowerCase();
     document.querySelectorAll(".product-card, .sku-card, .catalog-card, [class*='product-card']").forEach(function (c) {
-      if (c.classList.contains("ac-dup-hidden")) return;
+      if (q) c.classList.remove("ac-lazy-hidden");
       var txt = (c.innerText || "").toLowerCase();
       c.style.display = (!q || txt.indexOf(q) !== -1) ? "" : "none";
     });
@@ -121,10 +102,8 @@
     window.location.hash = "#" + page;
 
     var hero = document.getElementById("ac-hero");
-    var hub = document.getElementById("ac-home-hub");
     var subbar = document.getElementById("ac-subbar");
     if (hero) hero.style.display = (page === "home") ? "block" : "none";
-    if (hub) hub.style.display = (page === "home") ? "grid" : "none";
     if (subbar) subbar.style.display = (page === "catalog" || page === "home") ? "flex" : "none";
 
     Object.keys(PAGE_MAP).forEach(function (k) {
@@ -139,10 +118,9 @@
     });
 
     if (page === "catalog") {
-      applyVersatileGrids();
+      applyLightweightGrids();
       if (filterKw) filterCatalog(filterKw);
     }
-
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -157,9 +135,10 @@
 
   function mountShell(slideImgs) {
     document.body.classList.add("ac-active");
-    document.querySelectorAll("header, nav, #arutemika-giant-root").forEach(function (el) {
-      el.classList.add("ac-dup-hidden");
-    });
+    optimizeImages();
+
+    // Keep native <header>/<nav> visible so Language, Currency, 3D Studio, Landed Cost & Tracker work 100%
+    var nativeHeader = document.querySelector("header, nav");
 
     var container = document.querySelector("main") || document.body;
     Array.from(container.children).forEach(function (el) {
@@ -197,9 +176,8 @@
         '<button type="button" class="ac-pill is-active" data-ac-pill="all">ALL LINES</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="tote">TOTES</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="crossbody">CROSSBODY</button>' +
-        '<button type="button" class="ac-pill" data-ac-pill="wallet">WALLETS &amp; SLG</button>' +
+        '<button type="button" class="ac-pill" data-ac-pill="wallet">WALLETS</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="backpack">BACKPACKS</button>' +
-        '<button type="button" class="ac-pill" data-ac-pill="messenger">MESSENGERS</button>' +
       '</div>' +
       '<div class="ac-views">' +
         '<button type="button" class="ac-pill is-active" data-ac-view="versatile">VERSATILE</button>' +
@@ -230,20 +208,16 @@
         SLIDES.map(function (_, i) { return '<button type="button" class="ac-dot' + (i === 0 ? " is-active" : "") + '" data-ac-dot="' + i + '"></button>'; }).join("") +
       '</div>';
 
-    var hub = document.createElement("section");
-    hub.id = "ac-home-hub";
-    hub.innerHTML =
-      '<div class="ac-hub-card" data-ac-go="catalog"><div class="ac-hub-num">01 // EXPORT LINES</div><div class="ac-hub-t">B2B CATALOG →</div><div class="ac-hub-d">Bento, Carousel &amp; Spec grids with 3D, Specs &amp; Batch RFQ.</div></div>' +
-      '<div class="ac-hub-card" data-ac-go="compliance"><div class="ac-hub-num">02 // AUDIT READY</div><div class="ac-hub-t">COMPLIANCE →</div><div class="ac-hub-d">BSCI, SEDEX, REACH, EUDR &amp; AQL inspection docs.</div></div>' +
-      '<div class="ac-hub-card" data-ac-go="factory"><div class="ac-hub-num">03 // DHAKA FLOOR</div><div class="ac-hub-t">FACTORY UNIT →</div><div class="ac-hub-d">In-house leather sourcing, stitching &amp; 7-day DHL samples.</div></div>' +
-      '<div class="ac-hub-card" data-ac-go="rfq"><div class="ac-hub-num">04 // DIRECT DESK</div><div class="ac-hub-t">START RFQ →</div><div class="ac-hub-d">24-hour quotation, WhatsApp direct &amp; FOB Chittagong.</div></div>';
+    if (nativeHeader && nativeHeader.parentNode) {
+      nativeHeader.insertAdjacentElement("afterend", nav);
+      nav.insertAdjacentElement("afterend", subbar);
+      subbar.insertAdjacentElement("afterend", hero);
+    } else {
+      document.body.insertBefore(hero, document.body.firstChild);
+      document.body.insertBefore(subbar, document.body.firstChild);
+      document.body.insertBefore(nav, document.body.firstChild);
+    }
 
-    document.body.insertBefore(hub, document.body.firstChild);
-    document.body.insertBefore(hero, document.body.firstChild);
-    document.body.insertBefore(subbar, document.body.firstChild);
-    document.body.insertBefore(nav, document.body.firstChild);
-
-    // Events
     document.querySelectorAll("[data-ac-page]").forEach(function (b) {
       b.onclick = function () { navigate(b.getAttribute("data-ac-page")); };
     });
@@ -266,7 +240,7 @@
         document.querySelectorAll("[data-ac-view]").forEach(function (x) { x.classList.remove("is-active"); });
         b.classList.add("is-active");
         if (window.location.hash !== "#catalog") navigate("catalog");
-        else applyVersatileGrids();
+        else applyLightweightGrids();
       };
     });
     document.querySelectorAll("[data-ac-dot]").forEach(function (d) {
@@ -274,10 +248,8 @@
     });
 
     setInterval(function () { setSlide(CURRENT_SLIDE + 1); }, 5500);
-
-    simplifyTextAndDedupe();
-    applyVersatileGrids();
-    setTimeout(function () { simplifyTextAndDedupe(); applyVersatileGrids(); }, 1000);
+    applyLightweightGrids();
+    setTimeout(function () { optimizeImages(); applyLightweightGrids(); }, 900);
 
     var initial = (window.location.hash || "#home").replace("#", "");
     navigate(PAGE_MAP[initial] ? initial : "home");
