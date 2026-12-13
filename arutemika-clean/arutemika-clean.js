@@ -1,41 +1,47 @@
 ﻿(function () {
-  if (window.__ARUTEMIKA_CLEAN_V3__) return;
-  window.__ARUTEMIKA_CLEAN_V3__ = true;
+  if (window.__ARUTEMIKA_CLEAN_V4__) return;
+  window.__ARUTEMIKA_CLEAN_V4__ = true;
 
   var SLIDES = [
     {
-      kicker: "GENUINE LEATHER EXPORT GIANT · DHAKA, BD · EST. 1998",
+      kicker: "GENUINE LEATHER EXPORT GIANT · DHAKA, BD",
       title: "FULL-GRAIN LEATHER. EUROPEAN STANDARDS.",
-      desc: "BSCI Grade A & SEDEX audited factory. 100% genuine cowhide & veg-tan leather. Zero PU.",
+      desc: "BSCI & SEDEX audited unit. 100% real leather. Zero PU.",
       primary: { label: "EXPLORE CATALOG →", page: "catalog" },
       secondary: { label: "REQUEST RFQ", page: "rfq" }
     },
     {
-      kicker: "OEM & PRIVATE LABEL · MOQ 200 PCS / STYLE",
+      kicker: "OEM & PRIVATE LABEL · MOQ 200 PCS",
       title: "BAGS, WALLETS & FOOTWEAR.",
-      desc: "30+ styles weekly. Direct FOB Chittagong pricing & 7-day DHL Express samples.",
+      desc: "30+ styles weekly. Direct FOB Chittagong & 7-day DHL samples.",
       primary: { label: "BROWSE LINES →", page: "catalog" },
       secondary: { label: "FACTORY FLOOR", page: "factory" }
     },
     {
       kicker: "UPFRONT AUDIT DOCS · ZERO CHASING",
       title: "BSCI · SEDEX · REACH · EUDR READY.",
-      desc: "Full leather traceability, chemical test reports & AQL third-party QC on every order.",
+      desc: "Full traceability, lab reports & AQL QC on every shipment.",
       primary: { label: "COMPLIANCE →", page: "compliance" },
       secondary: { label: "TALK BUSINESS", page: "rfq" }
     }
   ];
 
   var PAGE_MAP = { home: [], catalog: [], compliance: [], factory: [], rfq: [] };
-  var GRID_CONTAINERS = [];
+  var LOW_TEXT = true;
   var CURRENT_VIEW = "versatile";
   var CURRENT_SLIDE = 0;
 
-  function optimizeImages() {
-    document.querySelectorAll("img").forEach(function (img, idx) {
-      if (idx > 3) {
-        img.loading = "lazy";
-        img.decoding = "async";
+  function applyLowText() {
+    document.querySelectorAll("p").forEach(function (p) {
+      if (p.closest("#ac-nav") || p.closest("#ac-hero")) return;
+      if ((p.innerText || "").trim().length > 90) {
+        if (LOW_TEXT) p.classList.add("ac-lowtext");
+        else p.classList.remove("ac-lowtext");
+        if (!p.dataset.acClick) {
+          p.dataset.acClick = "1";
+          p.title = "Tap to toggle full text";
+          p.addEventListener("click", function () { p.classList.toggle("is-open"); });
+        }
       }
     });
   }
@@ -50,17 +56,16 @@
     return "home";
   }
 
-  function applyLightweightGrids() {
+  function applyGrids() {
     var grids = [];
-    document.querySelectorAll("div, section").forEach(function (el) {
-      if (el.closest("#ac-nav") || el.closest("#ac-hero")) return;
-      var cards = Array.from(el.children).filter(function (c) {
+    document.querySelectorAll("div").forEach(function (el) {
+      if (el.closest("#ac-nav") || el.closest("#ac-hero") || el.closest(".product-card") || el.closest(".sku-card")) return;
+      var cardKids = Array.from(el.children).filter(function (c) {
         var cls = (c.className || "").toString().toLowerCase();
-        return cls.indexOf("card") !== -1 || (c.querySelector("img") && (c.innerText || "").indexOf("$") !== -1);
+        return cls.indexOf("product-card") !== -1 || cls.indexOf("sku-card") !== -1 || cls.indexOf("catalog-card") !== -1;
       });
-      if (cards.length >= 3) grids.push({ el: el, cards: cards });
+      if (cardKids.length >= 3) grids.push({ el: el, cards: cardKids });
     });
-    GRID_CONTAINERS = grids;
 
     var pattern = ["ac-grid-bento", "ac-grid-carousel", "ac-grid-4col"];
     grids.forEach(function (gObj, i) {
@@ -71,14 +76,13 @@
       else if (CURRENT_VIEW === "carousel") g.classList.add("ac-grid-carousel");
       else g.classList.add("ac-grid-4col");
 
-      // Cap initial visible cards to 8 per section for instant performance
       if (!g.dataset.acPaged && gObj.cards.length > 8) {
         g.dataset.acPaged = "1";
         gObj.cards.slice(8).forEach(function (c) { c.classList.add("ac-lazy-hidden"); });
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ac-load-more";
-        btn.textContent = "LOAD MORE STYLES (+" + (gObj.cards.length - 8) + ")";
+        btn.textContent = "MORE STYLES (+" + (gObj.cards.length - 8) + ")";
         btn.onclick = function () {
           gObj.cards.forEach(function (c) { c.classList.remove("ac-lazy-hidden"); });
           btn.remove();
@@ -90,7 +94,7 @@
 
   function filterCatalog(kw) {
     var q = (kw === "all" ? "" : kw).toLowerCase();
-    document.querySelectorAll(".product-card, .sku-card, .catalog-card, [class*='product-card']").forEach(function (c) {
+    document.querySelectorAll(".product-card, .sku-card, .catalog-card").forEach(function (c) {
       if (q) c.classList.remove("ac-lazy-hidden");
       var txt = (c.innerText || "").toLowerCase();
       c.style.display = (!q || txt.indexOf(q) !== -1) ? "" : "none";
@@ -118,7 +122,7 @@
     });
 
     if (page === "catalog") {
-      applyLightweightGrids();
+      applyGrids();
       if (filterKw) filterCatalog(filterKw);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -135,11 +139,11 @@
 
   function mountShell(slideImgs) {
     document.body.classList.add("ac-active");
-    optimizeImages();
+    document.querySelectorAll("img").forEach(function (img, idx) {
+      if (idx > 3) { img.loading = "lazy"; img.decoding = "async"; }
+    });
 
-    // Keep native <header>/<nav> visible so Language, Currency, 3D Studio, Landed Cost & Tracker work 100%
     var nativeHeader = document.querySelector("header, nav");
-
     var container = document.querySelector("main") || document.body;
     Array.from(container.children).forEach(function (el) {
       var tag = el.tagName;
@@ -160,7 +164,7 @@
             '<button type="button" class="ac-drop-item" data-ac-cat="all">ALL EXPORT LINES</button>' +
             '<button type="button" class="ac-drop-item" data-ac-cat="tote">BAGS &amp; TOTES</button>' +
             '<button type="button" class="ac-drop-item" data-ac-cat="crossbody">CROSSBODY &amp; BUCKET</button>' +
-            '<button type="button" class="ac-drop-item" data-ac-cat="wallet">RFID WALLETS &amp; SLG</button>' +
+            '<button type="button" class="ac-drop-item" data-ac-cat="wallet">WALLETS &amp; SLG</button>' +
             '<button type="button" class="ac-drop-item" data-ac-cat="backpack">BACKPACKS &amp; BRIEF</button>' +
           '</div>' +
         '</div>' +
@@ -173,7 +177,7 @@
     subbar.id = "ac-subbar";
     subbar.innerHTML =
       '<div class="ac-pills">' +
-        '<button type="button" class="ac-pill is-active" data-ac-pill="all">ALL LINES</button>' +
+        '<button type="button" class="ac-pill is-active" data-ac-pill="all">ALL</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="tote">TOTES</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="crossbody">CROSSBODY</button>' +
         '<button type="button" class="ac-pill" data-ac-pill="wallet">WALLETS</button>' +
@@ -184,6 +188,7 @@
         '<button type="button" class="ac-pill" data-ac-view="bento">BENTO</button>' +
         '<button type="button" class="ac-pill" data-ac-view="carousel">CAROUSEL</button>' +
         '<button type="button" class="ac-pill" data-ac-view="4col">4-COL</button>' +
+        '<button type="button" class="ac-pill is-active" id="ac-lowtext-toggle">LOW TEXT: ON</button>' +
       '</div>';
 
     var hero = document.createElement("section");
@@ -240,16 +245,26 @@
         document.querySelectorAll("[data-ac-view]").forEach(function (x) { x.classList.remove("is-active"); });
         b.classList.add("is-active");
         if (window.location.hash !== "#catalog") navigate("catalog");
-        else applyLightweightGrids();
+        else applyGrids();
       };
     });
+
+    var ltBtn = document.getElementById("ac-lowtext-toggle");
+    ltBtn.onclick = function () {
+      LOW_TEXT = !LOW_TEXT;
+      ltBtn.textContent = LOW_TEXT ? "LOW TEXT: ON" : "LOW TEXT: FULL";
+      ltBtn.classList.toggle("is-active", LOW_TEXT);
+      applyLowText();
+    };
+
     document.querySelectorAll("[data-ac-dot]").forEach(function (d) {
       d.onclick = function () { setSlide(parseInt(d.getAttribute("data-ac-dot"), 10)); };
     });
 
     setInterval(function () { setSlide(CURRENT_SLIDE + 1); }, 5500);
-    applyLightweightGrids();
-    setTimeout(function () { optimizeImages(); applyLightweightGrids(); }, 900);
+    applyLowText();
+    applyGrids();
+    setTimeout(function () { applyLowText(); applyGrids(); }, 1000);
 
     var initial = (window.location.hash || "#home").replace("#", "");
     navigate(PAGE_MAP[initial] ? initial : "home");
