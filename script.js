@@ -90,28 +90,314 @@ function handleImgLoad(imgEl) {
   if (wrap) wrap.classList.add('loaded');
 }
 window.handleImgLoad = handleImgLoad;
-function setLang(lang, btn) {
-  document.body.className = 'lang-' + lang;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  
-  // Persist preference
-  try {
-    localStorage.setItem('arutemika_lang', lang);
-  } catch (e) {}
+// =====================================================
+// MULTI-LANGUAGE ENGINE (EN, BN, JP, CN, NL, DE) · Key: aru_lang
+// =====================================================
+const I18N_SUPPORTED = ['en', 'bn', 'jp', 'cn', 'nl', 'de'];
 
-  // Update dynamic dual-market regional tone
-  updateDualMarketRegionalTone(lang);
+const I18N_DICTIONARY = {
+  en: {
+    'util.b2bLabel': 'GLOBAL B2B EXPORT:',
+    'nav.home': 'HOME',
+    'nav.catalog': 'CATALOG',
+    'nav.compliance': 'COMPLIANCE',
+    'nav.factory': 'FACTORY',
+    'nav.search': 'Search',
+    'nav.rfq': 'RFQ / CONTACT',
+    'dd.all': 'All Export Catalog',
+    'dd.sig': 'Signature Leather Line',
+    'dd.weekly': 'Weekly 30-Style Drops',
+    'dd.duffles': 'Duffles & Crossbody',
+    'dd.studio': '3D Spec Studio',
+    'dd.calc': 'EU Landed Cost Calc',
+    'hero.badgeExport': '● EU EXPORT READY',
+    'hero.badgeAudit': 'BSCI AUDITED',
+    'hero.badgeEst': 'EST. 1998 · BD',
+    'hero.trust1': 'Direct Factory FOB Chittagong',
+    'hero.trust2': 'BSCI Grade A & EU REACH',
+    'hero.trust3': 'MOQ 200 Pcs · 0% EU Tariff (GSP+)',
+    'hero.partners': 'Export Partners:',
+    'hero.captionSub': '100% REAL COWHIDE',
+    'catalog.eyebrow': 'Direct Factory Catalog · Verified Inventory',
+    'catalog.titleHtml': 'EXPORT LEATHER <span class="accent">CATALOG</span>',
+    'catalog.sub': 'Complete B2B export catalog powered by our verified Dhaka factory archive. All hides are 100% genuine full-grain or top-grain cowhide & calfskin with solid brass or YKK hardware. Click Spec or + Add to RFQ directly on any card.',
+    'catalog.searchPlaceholder': 'Search mold #, cowhide, crossbody, tote...',
+    'compliance.eyebrow': 'Compliance & Certifications',
+    'compliance.sub': 'Full institutional compliance for European luxury brands, Japanese department stores, and global B2B retailers. All audit reports, lab tests, and export traceability documents provided upfront.',
+    'factory.eyebrow': 'Independent Real Leather Exporter · Dhaka Atelier',
+    'rfq.eyebrow': 'Request For Quotation',
+    'rfq.sub': 'Fill in your sourcing requirements and we will respond within 24 hours with an itemized FOB Chittagong quotation. No bots, no middlemen.',
+    'rfq.submit': 'SEND REQUEST — RESPONSE IN 24H →',
+    'rfq.note': 'By submitting, you agree to be contacted by Arutemika regarding your sourcing request.',
+    'contact.eyebrow': 'Direct B2B Desks',
+    'contact.titleHtml': "LET'S TALK <span class=\"accent\">BUSINESS</span>"
+  },
+  bn: {
+    'util.b2bLabel': 'গ্লোবাল B2B রপ্তানি:',
+    'nav.home': 'হোম',
+    'nav.catalog': 'ক্যাটালগ',
+    'nav.compliance': 'কমপ্লায়েন্স',
+    'nav.factory': 'কারখানা',
+    'nav.search': 'খুঁজুন',
+    'nav.rfq': 'RFQ / যোগাযোগ',
+    'dd.all': 'সম্পূর্ণ রপ্তানি ক্যাটালগ',
+    'dd.sig': 'সিগনেচার লেদার লাইন',
+    'dd.weekly': 'সাপ্তাহিক ৩০-স্টাইল ড্রপ',
+    'dd.duffles': 'ডাফেল ও ক্রসবডি',
+    'dd.studio': '৩ডি স্পেক স্টুডিও',
+    'dd.calc': 'EU ল্যান্ডেড কস্ট ক্যালকুলেটর',
+    'hero.badgeExport': '● EU রপ্তানি প্রস্তুত',
+    'hero.badgeAudit': 'BSCI অডিটেড',
+    'hero.badgeEst': 'প্রতিষ্ঠিত ১৯৯৮ · BD',
+    'hero.trust1': 'সরাসরি ফ্যাক্টরি FOB চট্টগ্রাম',
+    'hero.trust2': 'BSCI গ্রেড A এবং EU REACH',
+    'hero.trust3': 'MOQ ২০০ পিস · ০% EU শুল্ক (GSP+)',
+    'hero.partners': 'রপ্তানি অংশীদার:',
+    'hero.captionSub': '১০০% আসল গরুর চামড়া',
+    'catalog.eyebrow': 'সরাসরি ফ্যাক্টরি ক্যাটালগ · যাচাইকৃত সংগ্রহ',
+    'catalog.titleHtml': 'রপ্তানি চামড়া <span class="accent">ক্যাটালগ</span>',
+    'catalog.sub': 'আমাদের ঢাকার নিজস্ব ফ্যাক্টরি আর্কাইভ থেকে ৯১টি রপ্তানি-প্রস্তুত চামড়ার পণ্য। প্রতিটি পণ্যে ১০০% আসল ফুল-গ্রেইন গরুর চামড়া ও সলিড ব্রাস / YKK হার্ডওয়্যার ব্যবহৃত হয়েছে।',
+    'catalog.searchPlaceholder': 'মোল্ড #, টোট, ক্রসবডি, ব্রিফকেস খুঁজুন...',
+    'compliance.eyebrow': 'কমপ্লায়েন্স ও সার্টিফিকেশন',
+    'compliance.sub': 'ইউরোপীয় ব্র্যান্ড, জাপানি ডিপার্টমেন্ট স্টোর ও বৈশ্বিক B2B ক্রেতাদের জন্য সম্পূর্ণ প্রাতিষ্ঠানিক অডিট, ল্যাব টেস্ট ও ট্রেসেবিলিটি ডকুমেন্ট।',
+    'factory.eyebrow': 'স্বাধীন প্রকৃত চামড়া রপ্তানিকারক · ঢাকা অ্যাটেলিয়ার',
+    'rfq.eyebrow': 'কোটেশন অনুরোধ (RFQ)',
+    'rfq.sub': 'আপনার পণ্যের চাহিদা জমা দিন; আমরা ২৪ ঘণ্টার মধ্যে বিস্তারিত FOB চট্টগ্রাম কোটেশন পাঠাব।',
+    'rfq.submit': 'RFQ পাঠান — ২৪ ঘণ্টায় উত্তর →',
+    'rfq.note': 'জমা দেওয়ার মাধ্যমে আপনি সোর্সিং সংক্রান্ত যোগাযোগের অনুমতি দিচ্ছেন।',
+    'contact.eyebrow': 'সরাসরি B2B যোগাযোগ',
+    'contact.titleHtml': 'ব্যবসায়িক <span class="accent">যোগাযোগ</span>'
+  },
+  jp: {
+    'util.b2bLabel': 'グローバルB2B輸出:',
+    'nav.home': 'ホーム',
+    'nav.catalog': 'カタログ',
+    'nav.compliance': '認証基準',
+    'nav.factory': '自社工場',
+    'nav.search': '検索',
+    'nav.rfq': '見積 / お問合せ',
+    'dd.all': '全輸出カタログ一覧',
+    'dd.sig': 'シグネチャー本革ライン',
+    'dd.weekly': '週次30型OEM新作',
+    'dd.duffles': 'ボストン・クロスボディ',
+    'dd.studio': '3D仕様スタジオ',
+    'dd.calc': 'EU着地コスト試算',
+    'hero.badgeExport': '● 欧州・日本輸出対応',
+    'hero.badgeAudit': 'BSCI A級監査済',
+    'hero.badgeEst': '1998年創業 · BD',
+    'hero.trust1': 'チッタゴン港 FOB 工場直送',
+    'hero.trust2': 'BSCI Grade A・EU REACH適合',
+    'hero.trust3': 'MOQ 200個 · EU関税0% (GSP+)',
+    'hero.partners': '主な輸出先:',
+    'hero.captionSub': '100% 本革カウハイド',
+    'catalog.eyebrow': 'バングラデシュ自社工場直結カタログ',
+    'catalog.titleHtml': '輸出本革製品 <span class="accent">カタログ</span>',
+    'catalog.sub': 'ダッカ自社工場の検品済みアーカイブ。植物タンニン鞣し牛革・ボックスカーフとYKK・真鍮金具を採用した91型を掲載。',
+    'catalog.searchPlaceholder': '型番、トート、ブリーフ、本革仕様で検索...',
+    'compliance.eyebrow': '国際コンプライアンス・品質認証',
+    'compliance.sub': '欧州ラグジュアリーブランド・日本百貨店基準に準拠した監査レポートおよびREACH試験書類を完備。',
+    'factory.eyebrow': '独立系本革製品エクスポーター · ダッカ自社工房',
+    'rfq.eyebrow': 'お見積もり依頼 (RFQ)',
+    'rfq.sub': 'ご希望の仕様・数量をお知らせください。24時間以内にFOBチッタゴン正式見積書をご案内します。',
+    'rfq.submit': 'RFQを送信 — 24時間以内回答 →',
+    'rfq.note': '送信により、お見積もりに関するArutemikaからのご連絡に同意したものとみなされます。',
+    'contact.eyebrow': 'B2B直通窓口',
+    'contact.titleHtml': 'ダイレクト <span class="accent">商談窓口</span>'
+  },
+  cn: {
+    'util.b2bLabel': '全球B2B出口:',
+    'nav.home': '首页',
+    'nav.catalog': '产品目录',
+    'nav.compliance': '合规认证',
+    'nav.factory': '源头工厂',
+    'nav.search': '搜索',
+    'nav.rfq': '询价 / 联系',
+    'dd.all': '全部出口真皮目录',
+    'dd.sig': '核心真皮工艺系列',
+    'dd.weekly': '每周30款ODM上新',
+    'dd.duffles': '旅行包与斜挎包',
+    'dd.studio': '3D定制选配中心',
+    'dd.calc': '欧盟到岸成本测算',
+    'hero.badgeExport': '● 欧盟出口就绪',
+    'hero.badgeAudit': 'BSCI A级验厂',
+    'hero.badgeEst': '创立于1998 · BD',
+    'hero.trust1': '吉大港FOB工厂直供',
+    'hero.trust2': 'BSCI A级与欧盟REACH认证',
+    'hero.trust3': 'MOQ 200件 · 欧盟零关税 (GSP+)',
+    'hero.partners': '主要出口市场:',
+    'hero.captionSub': '100% 精选头层牛皮',
+    'catalog.eyebrow': '达卡源头工厂直供目录',
+    'catalog.titleHtml': '真皮出口 <span class="accent">产品目录</span>',
+    'catalog.sub': '汇集达卡自有工厂91款已核验出口版型，采用头层植鞣牛皮/小牛皮与纯铜/YKK五金。支持直接查看规格与加入批量询价。',
+    'catalog.searchPlaceholder': '搜索模具号、托特包、公文包、斜挎包...',
+    'compliance.eyebrow': '国际合规与验厂资质',
+    'compliance.sub': '完全满足欧盟品牌与日本百货商采购要求，提前提供BSCI验厂报告、REACH检测与原产地溯源文件。',
+    'factory.eyebrow': '独立孟加拉真皮出口制造商 · 达卡工厂',
+    'rfq.eyebrow': '在线提交询价 (RFQ)',
+    'rfq.sub': '填写您的采购需求与目标数量，我们将在24小时内回复明细FOB吉大港报价单。',
+    'rfq.submit': '发送询价单 — 24小时内回复 →',
+    'rfq.note': '提交即表示同意Arutemika出口团队就您的采购需求与您联系。',
+    'contact.eyebrow': 'B2B直联通道',
+    'contact.titleHtml': '开启商务 <span class="accent">对接合作</span>'
+  },
+  nl: {
+    'util.b2bLabel': 'WERELDWIJDE B2B EXPORT:',
+    'nav.home': 'HOME',
+    'nav.catalog': 'CATALOGUS',
+    'nav.compliance': 'NORMEN',
+    'nav.factory': 'FABRIEK',
+    'nav.search': 'Zoeken',
+    'nav.rfq': 'RFQ / CONTACT',
+    'dd.all': 'Volledige Exportcatalogus',
+    'dd.sig': 'Signatuur Lederlijn',
+    'dd.weekly': 'Wekelijkse 30-Stijl Drops',
+    'dd.duffles': 'Reistassen & Crossbody',
+    'dd.studio': '3D Spec Studio',
+    'dd.calc': 'EU Landed Cost Calc',
+    'hero.badgeExport': '● EU EXPORT KLAAR',
+    'hero.badgeAudit': 'BSCI GEAUDITEERD',
+    'hero.badgeEst': 'SINDS 1998 · BD',
+    'hero.trust1': 'Direct Fabriek FOB Chittagong',
+    'hero.trust2': 'BSCI Grade A & EU REACH',
+    'hero.trust3': 'MOQ 200 Stuks · 0% EU-Tarief',
+    'hero.partners': 'Exportpartners:',
+    'hero.captionSub': '100% ECHT RUNDLEER',
+    'catalog.eyebrow': 'Directe Fabriekscatalogus · Geverifieerde Voorraad',
+    'catalog.titleHtml': 'EXPORT LEDER <span class="accent">CATALOGUS</span>',
+    'catalog.sub': 'Complete B2B-exportcatalogus vanuit onze fabriek in Dhaka. 100% echt volnerf rundleer & kalfsleer met massief messing of YKK-sluitingen.',
+    'catalog.searchPlaceholder': 'Zoek malnummer, rundleer, crossbody, tote...',
+    'compliance.eyebrow': 'Compliance & Certificeringen',
+    'compliance.sub': 'Volledige naleving voor Europese merken en internationale groothandels, inclusief BSCI-audits, REACH-labtests en GSP+ documenten.',
+    'factory.eyebrow': 'Onafhankelijke Echt Leer Exporteur · Dhaka Atelier',
+    'rfq.eyebrow': 'Offerte Aanvragen (RFQ)',
+    'rfq.sub': 'Deel uw wensen voor een gedetailleerde FOB Chittagong-offerte binnen 24 uur. Direct contact zonder tussenpersonen.',
+    'rfq.submit': 'OFFERTE AANVRAGEN — 24U REACTIE →',
+    'rfq.note': 'Door te verzenden gaat u akkoord met zakelijk contact door Arutemika.',
+    'contact.eyebrow': 'Directe B2B-Kanalen',
+    'contact.titleHtml': 'DIRECT <span class="accent">ZAKENDOEN</span>'
+  },
+  de: {
+    'util.b2bLabel': 'GLOBALER B2B-EXPORT:',
+    'nav.home': 'HOME',
+    'nav.catalog': 'KATALOG',
+    'nav.compliance': 'NORMEN',
+    'nav.factory': 'WERK',
+    'nav.search': 'Suchen',
+    'nav.rfq': 'RFQ / KONTAKT',
+    'dd.all': 'Gesamter Exportkatalog',
+    'dd.sig': 'Signatur-Lederlinie',
+    'dd.weekly': 'Wöchentliche 30-Stil-Drops',
+    'dd.duffles': 'Reisetaschen & Crossbody',
+    'dd.studio': '3D-Konfigurator',
+    'dd.calc': 'EU-Importkostenrechner',
+    'hero.badgeExport': '● EU-EXPORTBEREIT',
+    'hero.badgeAudit': 'BSCI GEPRÜFT',
+    'hero.badgeEst': 'SEIT 1998 · BD',
+    'hero.trust1': 'Direkt ab Werk FOB Chittagong',
+    'hero.trust2': 'BSCI Grade A & EU REACH',
+    'hero.trust3': 'MOQ 200 Stk. · 0% EU-Zoll (GSP+)',
+    'hero.partners': 'Exportpartner:',
+    'hero.captionSub': '100% ECHTES RINDLEDER',
+    'catalog.eyebrow': 'Direkter Werkskatalog · Geprüfte Modelle',
+    'catalog.titleHtml': 'LEDER-EXPORT <span class="accent">KATALOG</span>',
+    'catalog.sub': 'Vollständiger B2B-Exportkatalog direkt aus unserem Werk in Dhaka. 100% Vollnarben-Rind- und Kalbsleder mit Messing- oder YKK-Beschlägen.',
+    'catalog.searchPlaceholder': 'Suche nach Modellnr., Leder, Crossbody, Tote...',
+    'compliance.eyebrow': 'Compliance & Zertifizierungen',
+    'compliance.sub': 'Vollständige Nachweise für europäische Marken und Großhändler: Amfori BSCI Grade A, SEDEX SMETA, EU REACH und GSP+ Ursprungszeugnisse.',
+    'factory.eyebrow': 'Unabhängiger Echtleder-Exporteur · Werk Dhaka',
+    'rfq.eyebrow': 'Angebotsanfrage (RFQ)',
+    'rfq.sub': 'Senden Sie Ihre Anforderungen für ein detailliertes FOB-Chittagong-Angebot innerhalb von 24 Stunden direkt ab Werk.',
+    'rfq.submit': 'ANFRAGE SENDEN — ANTWORT IN 24H →',
+    'rfq.note': 'Mit dem Absenden stimmen Sie der Kontaktaufnahme durch Arutemika zu.',
+    'contact.eyebrow': 'Direkter B2B-Kontakt',
+    'contact.titleHtml': 'DIREKTER <span class="accent">WERKSKONTAKT</span>'
+  }
+};
+
+function normalizeLang(raw) {
+  const code = String(raw || 'en').toLowerCase().trim();
+  if (code === 'ja') return 'jp';
+  if (code === 'zh' || code === 'zh-cn') return 'cn';
+  if (I18N_SUPPORTED.includes(code)) return code;
+  return 'en';
 }
 
+function getStoredLang() {
+  try {
+    const direct = localStorage.getItem('aru_lang');
+    if (direct) return normalizeLang(direct);
+  } catch (e) {}
+  return 'en';
+}
 
-// Restore language on load if saved
-try {
-  const savedLang = localStorage.getItem('arutemika_lang');
-  if (savedLang) {
-    const targetBtn = document.querySelector(`.lang-btn[onclick*="${savedLang}"]`);
-    if (targetBtn) setLang(savedLang, targetBtn);
+function applyTranslations(lang) {
+  const dict = I18N_DICTIONARY[lang] || I18N_DICTIONARY.en;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key && dict[key]) {
+      if (key.endsWith('Html')) {
+        el.innerHTML = dict[key];
+      } else {
+        el.textContent = dict[key];
+      }
+    }
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key && dict[key]) {
+      el.setAttribute('placeholder', dict[key]);
+    }
+  });
+}
+
+function setLang(lang, triggerEl) {
+  const canonical = normalizeLang(lang);
+  const bodyClasses = [`lang-${canonical}`];
+  if (canonical === 'jp') bodyClasses.push('lang-ja');
+  if (canonical === 'cn') bodyClasses.push('lang-zh');
+
+  document.body.className = bodyClasses.join(' ');
+  document.documentElement.lang = canonical === 'jp' ? 'ja' : canonical === 'cn' ? 'zh-CN' : canonical;
+
+  const badgeCode = document.getElementById('langDropdownCode');
+  if (badgeCode) badgeCode.textContent = canonical.toUpperCase();
+
+  document.querySelectorAll('[data-lang-code]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.langCode === canonical);
+  });
+
+  if (triggerEl && triggerEl.closest('.lang-dropdown')) {
+    closeLangDropdown();
   }
+
+  try {
+    localStorage.setItem('aru_lang', canonical);
+  } catch (e) {}
+
+  applyTranslations(canonical);
+  updateDualMarketRegionalTone(canonical);
+}
+
+function toggleLangDropdown(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById('langDropdown');
+  const btn = document.getElementById('langDropdownBtn');
+  if (!dd) return;
+  closeCatalogDropdown();
+  const isOpen = dd.classList.toggle('open');
+  if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function closeLangDropdown() {
+  const dd = document.getElementById('langDropdown');
+  const btn = document.getElementById('langDropdownBtn');
+  if (dd) dd.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+// Initialize saved language (defaults strictly to EN)
+try {
+  setLang(getStoredLang());
 } catch (e) {}
 
 // MOBILE NAV & CATALOG DROPDOWN
@@ -125,6 +411,7 @@ function toggleCatalogDropdown(e) {
   const dd = document.getElementById('catalogDropdown');
   const btn = document.getElementById('catalogDropdownBtn');
   if (!dd) return;
+  closeLangDropdown();
   const isOpen = dd.classList.toggle('open');
   if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
@@ -140,6 +427,10 @@ document.addEventListener('click', (e) => {
   const dd = document.getElementById('catalogDropdown');
   if (dd && dd.classList.contains('open') && !dd.contains(e.target)) {
     closeCatalogDropdown();
+  }
+  const langDd = document.getElementById('langDropdown');
+  if (langDd && langDd.classList.contains('open') && !langDd.contains(e.target)) {
+    closeLangDropdown();
   }
 });
 
@@ -3011,22 +3302,25 @@ function initSakura() {}
 // DUAL-MARKET REGIONAL TONE & EDITORIAL CONTROLLER (§2)
 // ============================================================
 function updateDualMarketRegionalTone(lang) {
-  const isJa = lang === 'ja';
-
+  const canonical = normalizeLang(lang);
   const trust1 = document.getElementById('headerTrustItem1');
   const trust2 = document.getElementById('headerTrustItem2');
   const trust3 = document.getElementById('headerTrustItem3');
 
+  const trustByLang = {
+    en: ['BSCI GRADE A AUDITED', 'EST. 1998 DHAKA ATELIER', 'DHL 7–10D DISPATCH'],
+    bn: ['BSCI গ্রেড A অডিটেড', 'প্রতিষ্ঠিত ১৯৯৮ ঢাকা অ্যাটেলিয়ার', 'DHL ৭–১০ দিনে ডেলিভারি'],
+    jp: ['BSCI GRADE A / 欧州日本基準全数検品', '1998年創業 バングラデシュ自社工房', '東京・世界へ7–10日DHL発送'],
+    cn: ['BSCI A级验厂 · REACH认证', '创立于1998 · 达卡真皮工厂', 'DHL 7–10天极速打样'],
+    nl: ['BSCI GRADE A GEAUDITEERD', 'SINDS 1998 DHAKA ATELIER', 'DHL 7–10D SAMPLE-ZENDING'],
+    de: ['BSCI GRADE A GEPRÜFT', 'SEIT 1998 WERK DHAKA', 'DHL 7–10 TAGE MUSTERVERSAND']
+  };
+
+  const vals = trustByLang[canonical] || trustByLang.en;
   if (trust1 && trust2 && trust3) {
-    if (isJa) {
-      trust1.textContent = 'BSCI GRADE A / 欧州日本基準全数検品';
-      trust2.textContent = '1998年創業 バングラデシュ自社アトリエ';
-      trust3.textContent = '東京ショールーム即日発送対応';
-    } else {
-      trust1.textContent = 'BSCI GRADE A AUDITED';
-      trust2.textContent = 'EST. 1998 DHAKA ATELIER';
-      trust3.textContent = 'DHL 7–10D DISPATCH';
-    }
+    trust1.textContent = vals[0];
+    trust2.textContent = vals[1];
+    trust3.textContent = vals[2];
   }
 }
 
@@ -3266,8 +3560,7 @@ function initArutemikaPortal() {
   } catch (e) {}
 
   try {
-    const initialLang = localStorage.getItem('arutemika_lang') || 'en';
-    updateDualMarketRegionalTone(initialLang);
+    setLang(getStoredLang());
   } catch (e) {}
 
   // Support direct mold / card deep links from export-catalog.json productUrl
@@ -3300,6 +3593,8 @@ Object.assign(window, {
   handleImgLoad,
   setCurrency,
   setLang,
+  toggleLangDropdown,
+  closeLangDropdown,
   toggleMobileNav,
   toggleCatalogDropdown,
   closeCatalogDropdown,
