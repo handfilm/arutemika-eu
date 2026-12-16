@@ -11,7 +11,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&family=Hind+Siliguri:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/arutemika-clean/arutemika-clean.css?v=20261213222221" />
-<style id="fix-shadow-overlay">[style*="blur(100px)"],.blur-overlay,.page-blur,.shadow-overlay{filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}</style></head>
+<style id="fix-shadow-overlay">[style*="blur(100px)"],.blur-overlay,.page-blur,.shadow-overlay{filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}</style><style id="aru-hard-fix">
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+    background: #0a0a0a !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [style*="blur(100px)"],
+  .blur-overlay, .page-blur, .shadow-overlay,
+  .aru-modal-backdrop, .preloader, .splash-screen {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    filter: none !important;
+  }
+  header, nav, .site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+    background: #0a0a0a !important;
+    opacity: 1 !important;
+  }
+  main, section, .hero, .hero-slider {
+    position: relative !important;
+    z-index: 1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    visibility: visible !important;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>
+</head>
 <body class="lang-en">
 
 <!-- AMBIENT LUMINOUS MESH (BLACK, BLUE, CHERISH PINK & HARD WHITE) -->
