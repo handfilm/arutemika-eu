@@ -54,7 +54,7 @@ function setCurrency(curr) {
   });
 
   if (typeof update3DStudio === 'function') update3DStudio();
-  if (typeof calculateLandedCost === 'function') calculateLandedCost();
+  if (typeof recalculateLandedCost === 'function') recalculateLandedCost();
   if (typeof updateBatchDrawer === 'function') updateBatchDrawer();
 }
 
@@ -84,10 +84,12 @@ try {
 
 // PROGRESSIVE IMAGE SKELETON HANDLER
 function handleImgLoad(imgEl) {
+  if (!imgEl) return;
   imgEl.classList.add('loaded');
-  const wrap = imgEl.closest('.product-img-wrap, .photo-item, .batch-item-thumb');
+  const wrap = imgEl.closest('.product-img-wrap, .jp-card-img-wrap, .photo-item, .batch-item-thumb');
   if (wrap) wrap.classList.add('loaded');
 }
+window.handleImgLoad = handleImgLoad;
 function setLang(lang, btn) {
   document.body.className = 'lang-' + lang;
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
@@ -112,23 +114,37 @@ try {
   }
 } catch (e) {}
 
-// MOBILE NAV
+// MOBILE NAV & CATALOG DROPDOWN
 function toggleMobileNav() {
   const mNav = document.getElementById('mobileNav');
   if (mNav) mNav.classList.toggle('open');
 }
 
-// SCROLL REVEAL OBSERVER
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
-      observer.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+function toggleCatalogDropdown(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById('catalogDropdown');
+  const btn = document.getElementById('catalogDropdownBtn');
+  if (!dd) return;
+  const isOpen = dd.classList.toggle('open');
+  if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
 
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+function closeCatalogDropdown() {
+  const dd = document.getElementById('catalogDropdown');
+  const btn = document.getElementById('catalogDropdownBtn');
+  if (dd) dd.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', (e) => {
+  const dd = document.getElementById('catalogDropdown');
+  if (dd && dd.classList.contains('open') && !dd.contains(e.target)) {
+    closeCatalogDropdown();
+  }
+});
+
+// Ensure reveal elements are visible immediately without scroll-blocking gates
+document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
 
 // =====================================================
 // 2. BIG COLLECTIONS & WEEKLY 30-STYLE DROPS DATASET
@@ -944,7 +960,7 @@ const bigCollectionsData = {
   }
 })();
 
-// Helper to build a clean, unified, responsive product card HTML (Maximum Photo Dominance & Mouse-Over Description Reveal)
+// Helper to build a clean, brutalist-dark, directly clickable product card (Zero hidden hover overlay)
 function buildProductCardHTML(item) {
   let specsList = [];
   if (typeof item.specs === 'string') {
@@ -956,7 +972,7 @@ function buildProductCardHTML(item) {
 
   const fullSpecsStr = typeof item.specs === 'string' ? item.specs : specsList.join(' · ');
   const badgeLabel = item.badge || 'ODM READY';
-  
+
   // Parse numeric USD price range
   let usdBase = 24.00;
   let usdHigh = 28.00;
@@ -968,92 +984,49 @@ function buildProductCardHTML(item) {
   const formattedPriceStr = formatConvertedPrice(usdBase, usdHigh);
 
   const moqDisplay = item.moq || '200 pcs';
-  const refDisplay = item.ref || `REF: ${item.id}`;
+  const refDisplay = item.ref || item.id;
   const titleDisplay = item.title || 'Genuine Leather Style';
   const categoryDisplay = item.category || 'Leather Goods';
   const sanitizedTitle = titleDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;');
   const isCompared = typeof selectedCompareStyles !== 'undefined' && selectedCompareStyles.some(s => s.id === item.id);
 
   return `
-    <div class="product-card" data-category="${categoryDisplay}" id="card-${item.id}" tabindex="0" onclick="toggleCardHover(this, event)">
-      <!-- Main Photo Viewport -->
+    <article class="product-card" data-category="${categoryDisplay}" id="card-${item.id}">
       <div class="product-img-wrap">
-        <div class="shimmer-placeholder"></div>
-        <span class="product-badge ${item.badgeClass || ''}">${badgeLabel}</span>
-        <span class="product-fob-tag" data-usd-base="${usdBase}" data-usd-high="${usdHigh}">${formattedPriceStr}</span>
         <img src="${item.img}" alt="${titleDisplay}" loading="lazy" decoding="async" onload="handleImgLoad(this)" onerror="this.onerror=null;this.src='1000022131.jpeg';handleImgLoad(this);">
-        
-        <!-- MOUSE OVER HOVER REVEAL OVERLAY (Clean & focused on photos, reveals on hover) -->
-        <div class="product-hover-overlay">
-          <div class="hover-top-row">
-            <span class="hover-cat-badge">${categoryDisplay}</span>
-            <span class="hover-ref-pill">${refDisplay}</span>
-          </div>
-
-          <div class="hover-middle-body">
-            <h4 class="hover-product-title">${titleDisplay}</h4>
-            <div class="hover-specs-container">
-              <div class="hover-spec-heading">LEATHER &amp; CRAFTSMANSHIP:</div>
-              <div class="hover-spec-desc">${fullSpecsStr}</div>
-            </div>
-            
-            <div class="hover-pricing-grid">
-              <div class="hover-price-box">
-                <span class="hp-label">FOB CHATTOGRAM</span>
-                <span class="hp-val" data-usd-base="${usdBase}" data-usd-high="${usdHigh}">${formattedPriceStr}</span>
-              </div>
-              <div class="hover-moq-box">
-                <span class="hp-label">MIN ORDER</span>
-                <span class="hp-val">${moqDisplay}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hover-bottom-actions">
-            <div class="hover-tools-bar" style="grid-template-columns: 1fr 1fr 1fr;">
-              <button type="button" class="hover-tool-btn" onclick="event.stopPropagation(); openSpecModal('${item.id}')" title="Technical Specs Sheet">
-                <span>🔍 Specs</span>
-              </button>
-              <button type="button" class="hover-tool-btn" onclick="event.stopPropagation(); open3DCustomizer('${item.id}')" title="Configure in 3D Studio">
-                <span>⚡ 3D</span>
-              </button>
-              <button type="button" class="hover-tool-btn compare-btn ${isCompared ? 'active' : ''}" id="cmpBtn-${item.id}" onclick="event.stopPropagation(); toggleStyleCompare('${item.id}')" title="Compare side-by-side">
-                <span>${isCompared ? '✓ Added' : '⚖️ Compare'}</span>
-              </button>
-            </div>
-            <button type="button" class="hover-rfq-btn" id="rfqBtn-${item.id}" onclick="event.stopPropagation(); addToBatchRFQ('${item.id}', '${sanitizedTitle}', '${item.price}')" title="Add to Batch RFQ">
-              <span>+ Add to Batch RFQ</span>
-            </button>
-          </div>
+      </div>
+      <div class="aru-card-badges">
+        <span class="aru-mold-badge">${refDisplay} · ${badgeLabel}</span>
+        <span class="aru-dept-badge">${categoryDisplay}</span>
+      </div>
+      <div class="product-card-body">
+        <h4 class="aru-card-title" title="${titleDisplay}">${titleDisplay}</h4>
+        <p class="aru-card-spec">${fullSpecsStr}</p>
+        <div class="aru-card-meta-row">
+          <span class="aru-price" data-usd-base="${usdBase}" data-usd-high="${usdHigh}">${formattedPriceStr} FOB</span>
+          <span class="aru-moq">MOQ ${moqDisplay}</span>
+        </div>
+        <div class="aru-card-actions" style="grid-template-columns: 1fr auto auto auto;">
+          <button type="button" class="aru-btn-rfq" id="rfqBtn-${item.id}" onclick="addToBatchRFQ('${item.id}', '${sanitizedTitle}', '${item.price}')" title="Add to Batch RFQ">
+            + Add to RFQ
+          </button>
+          <button type="button" class="aru-btn-spec" onclick="openSpecModal('${item.id}')" title="Technical Specs Sheet">
+            Specs
+          </button>
+          <button type="button" class="aru-btn-3d" onclick="open3DCustomizer('${item.id}')" title="Configure in 3D Studio">
+            3D
+          </button>
+          <button type="button" class="aru-btn-spec ${isCompared ? 'active' : ''}" id="cmpBtn-${item.id}" onclick="toggleStyleCompare('${item.id}')" title="Compare side-by-side">
+            ${isCompared ? '✓' : '⚖️'}
+          </button>
         </div>
       </div>
-
-      <!-- Minimal Bottom Bar (Default visible state: Clean Title & Price) -->
-      <div class="product-minimal-footer">
-        <div class="p-min-left">
-          <h4 class="p-min-name" title="${titleDisplay}">${titleDisplay}</h4>
-          <span class="p-min-cat">${categoryDisplay}</span>
-        </div>
-        <div class="p-min-right">
-          <span class="p-min-price" data-usd-base="${usdBase}" data-usd-high="${usdHigh}">${formattedPriceStr}</span>
-          <span class="p-min-moq">MOQ ${moqDisplay}</span>
-        </div>
-      </div>
-    </div>
+    </article>
   `;
 }
 
-// Toggle mobile hover reveal state
-function toggleCardHover(cardEl, e) {
-  if (window.innerWidth <= 1024) {
-    // If clicking on an action button, don't close
-    if (e.target.closest('button') || e.target.closest('a')) return;
-    const isAlreadyActive = cardEl.classList.contains('active-hover');
-    document.querySelectorAll('.product-card.active-hover').forEach(c => c.classList.remove('active-hover'));
-    if (!isAlreadyActive) {
-      cardEl.classList.add('active-hover');
-    }
-  }
+function toggleCardHover() {
+  // No-op: cards are 100% crisp and interactive on first load without double-click reveals
 }
 
 // Helper to render product cards into a container
@@ -1098,18 +1071,7 @@ function initInfiniteStream() {
   if (!streamContainer) return;
   streamContainer.innerHTML = '';
   currentStreamCount = 0;
-  loadMoreInfiniteStyles(30);
-
-  // Auto load on intersection
-  const loadBtn = document.getElementById('loadMoreBtn');
-  if (loadBtn) {
-    const streamObserver = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        loadMoreInfiniteStyles(30);
-      }
-    }, { rootMargin: '200px' });
-    streamObserver.observe(loadBtn);
-  }
+  loadMoreInfiniteStyles(12);
 }
 
 function loadMoreInfiniteStyles(batchSize = 30) {
@@ -1176,7 +1138,6 @@ function toggleBatchDrawer() {
     updateBatchDrawer();
     drawer.classList.add('open');
     if (backdrop) backdrop.classList.add('open');
-    document.body.style.overflow = 'hidden';
   }
 }
 
@@ -1185,18 +1146,38 @@ function closeBatchDrawer() {
   const backdrop = document.getElementById('batchDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
-  document.body.style.overflow = '';
 }
 
-function addToBatchRFQ(id, title, price, customImg = null) {
-  // Find full item from catalog if available
-  const catItem = allCatalogStreamPool.find(p => p.id === id);
-  const imgSrc = customImg || (catItem ? catItem.img : '1000022131.jpeg');
-  
+function addToBatchRFQ(idOrObj, title, price, customImg = null) {
+  let id = idOrObj;
+  let itemTitle = title;
+  let itemPrice = price;
+  let itemImg = customImg;
+
+  if (typeof idOrObj === 'object' && idOrObj !== null) {
+    id = idOrObj.id || idOrObj.ref || `ITEM-${Date.now()}`;
+    itemTitle = idOrObj.title || idOrObj.name || 'Genuine Leather Style';
+    itemPrice = idOrObj.price || (idOrObj.usdLow ? `$${idOrObj.usdLow}` : '$25.00');
+    itemImg = idOrObj.img || customImg;
+  }
+
+  itemTitle = String(itemTitle || id || 'Genuine Leather Style');
+
+  // Find full item from catalog pool or export-catalog.json items if available
+  const baseId = String(id).replace(/-STREAM-\d+$/, '');
+  const jsonPool = Array.isArray(window.arutemikaCatalogItems) ? window.arutemikaCatalogItems : [];
+  const catItem = allCatalogStreamPool.find(p => p.id === id || p.id === baseId);
+  const jsonItem = !catItem ? jsonPool.find(p => (p.id || p.moldNumber) === id || (p.id || p.moldNumber) === baseId) : null;
+  const resolvedJsonImg = jsonItem && (jsonItem.imageUrl || jsonItem.image)
+    ? String(jsonItem.imageUrl || jsonItem.image).replace(/^https:\/\/(?:www\.)?arutemika\.com\//i, '').replace(/^\//, '')
+    : null;
+  const imgSrc = itemImg || (catItem ? catItem.img : resolvedJsonImg || '1000022131.jpeg');
+
   // Parse numeric USD price
   let numericUsd = 25.00;
-  if (price) {
-    const m = price.match(/[\d.]+/g);
+  const resolvedPrice = itemPrice || (catItem ? catItem.price : (jsonItem ? jsonItem.fobPriceRange : '$25.00'));
+  if (resolvedPrice) {
+    const m = String(resolvedPrice).match(/[\d.]+/g);
     if (m) numericUsd = parseFloat(m[0]);
   }
 
@@ -1204,14 +1185,14 @@ function addToBatchRFQ(id, title, price, customImg = null) {
   if (existingIndex === -1) {
     selectedBatchRFQ.push({
       id,
-      title,
-      price,
+      title: itemTitle,
+      price: resolvedPrice,
       numericUsd,
       img: imgSrc,
       qty: 200,
       category: catItem ? catItem.category : 'B2B Style'
     });
-    showToastNotification(`✓ Added "${title.length > 25 ? title.substring(0, 22) + '...' : title}" to Batch RFQ`);
+    showToastNotification(`✓ Added "${itemTitle.length > 25 ? itemTitle.substring(0, 22) + '...' : itemTitle}" to Batch RFQ`);
   } else {
     selectedBatchRFQ[existingIndex].qty += 100;
     showToastNotification(`✓ Updated quantity to ${selectedBatchRFQ[existingIndex].qty} pcs`);
@@ -1343,7 +1324,13 @@ function shareBatchViaWhatsApp() {
   if (selectedBatchRFQ.length === 0) return;
   const itemsText = selectedBatchRFQ.map((item, idx) => `${idx + 1}. ${item.title} (${item.id}): ${item.qty} units`).join('%0A');
   const msg = `Hi Arutemika, I am interested in sourcing ${selectedBatchRFQ.length} styles:%0A${itemsText}%0APlease provide FOB quotation and sample lead time.`;
-  window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, '_blank');
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
 
 function copyBatchToWeChat() {
@@ -1354,7 +1341,7 @@ function copyBatchToWeChat() {
   navigator.clipboard.writeText(clipboardText).then(() => {
     showToastNotification('✅ 已复制采购清单！请在微信中粘贴发送');
   }).catch(() => {
-    alert('已生成微信清单：\n' + clipboardText);
+    showToastNotification('⚠️ 无法自动复制，请添加微信咨询: ' + WECHAT_ID);
   });
 }
 
@@ -1493,6 +1480,10 @@ function showWeChatModal() {
   if (modal) modal.style.display = 'flex';
 }
 
+function openWeChatModal() {
+  showWeChatModal();
+}
+
 function closeWeChatModal() {
   const modal = document.getElementById('wechatModal');
   if (modal) modal.style.display = 'none';
@@ -1506,24 +1497,61 @@ function copyWeChatId() {
       btn.innerHTML = '✅ 已复制微信号!';
       setTimeout(() => { btn.innerHTML = orig; }, 2500);
     } else {
-      alert(`微信号已复制: ${WECHAT_ID}`);
+      showToastNotification(`WeChat ID copied: ${WECHAT_ID}`);
     }
   }).catch(() => {
-    alert(`微信号: ${WECHAT_ID}`);
+    showToastNotification(`WeChat ID: ${WECHAT_ID}`);
   });
+}
+
+// =====================================================
+// FOOTWEAR ATELIER TABS
+// =====================================================
+function switchFootwearTab(tabKey, btn) {
+  document.querySelectorAll('.fw-pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const paneMap = {
+    sneakers: 'fwTabSneakers',
+    loafers: 'fwTabLoafers',
+    construction: 'fwTabConstruction'
+  };
+  document.querySelectorAll('.footwear-tab-pane').forEach(p => p.classList.remove('active'));
+  const targetPane = document.getElementById(paneMap[tabKey] || 'fwTabSneakers');
+  if (targetPane) targetPane.classList.add('active');
 }
 
 // =====================================================
 // 6. 3D STUDIO CUSTOMIZER ENGINE
 // =====================================================
 let customizerState = {
-  leather: 'box-calf',
-  sole: 'margom-white',
-  hardware: 'brass',
-  angle: 0
+  model: 'sneaker-minimal',
+  leather: 'calfskin',
+  colorHex: '#80461b',
+  colorName: 'Cognac Tan',
+  sole: 'cupsole',
+  hardware: 'gold',
+  branding: 'blind',
+  wireframe: false,
+  angle: 35
+};
+
+const modelModifiers = {
+  'sneaker-minimal': { label: 'Sneaker — Minimal Low-Top', base: 24.50, unit: 'pair', moq: '200 pairs' },
+  'sneaker-court': { label: 'Sneaker — Retro Court Trainer', base: 26.00, unit: 'pair', moq: '200 pairs' },
+  'loafer-penny': { label: 'Loafer — Heritage Penny', base: 28.00, unit: 'pair', moq: '200 pairs' },
+  'loafer-horsebit': { label: 'Loafer — Sovereign Horsebit', base: 30.00, unit: 'pair', moq: '200 pairs' },
+  'laptop-bag': { label: 'Briefcase — Executive 16" Laptop', base: 34.00, unit: 'pc', moq: '200 pcs' },
+  'tote-bag': { label: 'Tote — Architectural Full-Grain', base: 29.00, unit: 'pc', moq: '200 pcs' }
 };
 
 const leatherPriceModifiers = {
+  'calfskin': { name: "French Full-Grain Box Calf", add: 0 },
+  'vegtan': { name: "Italian Vegetable-Tanned Cowhide", add: 2.50 },
+  'suede': { name: "Silk Suede / Velvety Roughout", add: -0.80 },
+  'pebble': { name: "Pebbled Grain Scratch-Resistant Leather", add: 1.50 },
+  'pullup': { name: "Vintage Pull-Up Waxed Leather", add: 2.00 },
+  'pu': { name: "Eco Microfiber Vegan Leather", add: -4.50 },
   'box-calf': { name: "French Full-Grain Box Calf", add: 0 },
   'pebble-grain': { name: "Italian Pebble Grain Cowhide", add: 1.50 },
   'suede-nubuck': { name: "Waterproof Velvet Suede", add: -0.80 },
@@ -1531,6 +1559,10 @@ const leatherPriceModifiers = {
 };
 
 const solePriceModifiers = {
+  'cupsole': { name: "Margom Stitched Cupsole", add: 0 },
+  'leather': { name: "Channeled Leather Sole", add: 2.80 },
+  'lug': { name: "Commando Lug Outsole", add: 3.50 },
+  'gum': { name: "Vintage Gum Sole", add: 0.50 },
   'margom-white': { name: "Margom Stitched White Cupsole", add: 0 },
   'margom-gum': { name: "Honey Gum Vulcanized Cupsole", add: 0.50 },
   'blake-leather': { name: "Blake Channeled Leather Sole", add: 2.80 },
@@ -1538,14 +1570,87 @@ const solePriceModifiers = {
 };
 
 const hardwareModifiers = {
-  'brass': { name: "Solid Polished Brass", add: 0 },
-  'gunmetal': { name: "Antique Gunmetal Black", add: 0.30 },
-  'silver': { name: "Satin Nickel Silver", add: 0.20 }
+  'gold': { name: "Solid Polished Brass (Gold)", add: 0 },
+  'silver': { name: "Polished Nickel (Silver)", add: 0.20 },
+  'gunmetal': { name: "Matte Gunmetal", add: 0.30 },
+  'antique': { name: "Antique Bronze", add: 0.40 },
+  'brass': { name: "Solid Polished Brass", add: 0 }
 };
 
-// 3D Customizer Interactive State
-let isStudioRotating = false;
-let studioRotateTimer = null;
+const brandingModifiers = {
+  'blind': { name: "Blind Deep Debossing", add: 0 },
+  'goldfoil': { name: "24k Gold Hot Stamp", add: 0.25 },
+  'silverfoil': { name: "Silver Foil Stamping", add: 0.25 },
+  'metalbadge': { name: "Custom Cast Metal Badge", add: 0.85 }
+};
+
+function selectCustomModel(modelKey, btn) {
+  customizerState.model = modelKey;
+  document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  update3DStudio();
+}
+
+function onCustomizerMaterialChange(val) {
+  customizerState.leather = val;
+  update3DStudio();
+}
+
+function selectColor(hex, name, el) {
+  customizerState.colorHex = hex;
+  customizerState.colorName = name;
+  document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const label = document.getElementById('selectedColorName');
+  if (label) label.innerHTML = `Selected: <strong>${name}</strong>`;
+  update3DStudio();
+}
+
+function selectSole(soleKey, btn) {
+  customizerState.sole = soleKey;
+  document.querySelectorAll('.sole-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  update3DStudio();
+}
+
+function onCustomizerHardwareChange(val) {
+  customizerState.hardware = val;
+  update3DStudio();
+}
+
+function onCustomizerBrandingChange(val) {
+  customizerState.branding = val;
+  update3DStudio();
+}
+
+function reset3DView() {
+  customizerState.angle = 35;
+  customizerState.wireframe = false;
+  const slider = document.getElementById('orbitSlider');
+  if (slider) slider.value = 35;
+  const wfBtn = document.getElementById('wireframeToggleBtn');
+  if (wfBtn) wfBtn.classList.remove('active');
+  document.querySelectorAll('.stage-preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.angle === '35');
+  });
+  update3DStudio();
+}
+
+function toggleWireframe() {
+  customizerState.wireframe = !customizerState.wireframe;
+  const wfBtn = document.getElementById('wireframeToggleBtn');
+  if (wfBtn) wfBtn.classList.toggle('active', customizerState.wireframe);
+  render3DCanvas();
+}
+
+function set3DAnglePreset(angle, btn) {
+  customizerState.angle = parseInt(angle, 10) || 0;
+  document.querySelectorAll('.stage-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const slider = document.getElementById('orbitSlider');
+  if (slider) slider.value = customizerState.angle;
+  update3DStudio();
+}
 
 function onOrbitSliderChange(val) {
   customizerState.angle = parseInt(val, 10) || 0;
@@ -1553,9 +1658,6 @@ function onOrbitSliderChange(val) {
 }
 
 function setCameraPreset(preset, btn) {
-  document.querySelectorAll('.cam-preset-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-
   const presetAngles = {
     'profile': 0,
     'isometric': 35,
@@ -1563,103 +1665,78 @@ function setCameraPreset(preset, btn) {
     'heel': 145,
     'sole': 270
   };
-
   const targetAngle = presetAngles[preset] !== undefined ? presetAngles[preset] : 35;
-  customizerState.angle = targetAngle;
-  const slider = document.getElementById('orbitSlider');
-  if (slider) slider.value = targetAngle;
-  update3DStudio();
-}
-
-function toggle3DRotation() {
-  const btn = document.getElementById('btnToggleSpin');
-  if (isStudioRotating) {
-    clearInterval(studioRotateTimer);
-    isStudioRotating = false;
-    if (btn) {
-      btn.textContent = '▶ Auto Rotate';
-      btn.classList.remove('active');
-    }
-  } else {
-    isStudioRotating = true;
-    if (btn) {
-      btn.textContent = '⏸ Pause Spin';
-      btn.classList.add('active');
-    }
-    studioRotateTimer = setInterval(() => {
-      customizerState.angle = (customizerState.angle + 2) % 360;
-      const slider = document.getElementById('orbitSlider');
-      if (slider) slider.value = customizerState.angle;
-      update3DStudio();
-    }, 40);
-  }
+  set3DAnglePreset(targetAngle, btn);
 }
 
 function addCustomConfigToBatchRFQ() {
+  const mMod = modelModifiers[customizerState.model] || modelModifiers['sneaker-minimal'];
   const lMod = leatherPriceModifiers[customizerState.leather] || { name: 'French Box Calf', add: 0 };
   const sMod = solePriceModifiers[customizerState.sole] || { name: 'Margom Cupsole', add: 0 };
   const hMod = hardwareModifiers[customizerState.hardware] || { name: 'Solid Brass', add: 0 };
-  const baseFob = 24.50;
-  const totalFobLow = (baseFob + lMod.add + sMod.add + hMod.add).toFixed(2);
-  const totalFobHigh = ((baseFob + lMod.add + sMod.add + hMod.add) * 1.15).toFixed(2);
+  const bMod = brandingModifiers[customizerState.branding] || { name: 'Blind Debossing', add: 0 };
+
+  const totalFobLow = Math.max(12, mMod.base + lMod.add + sMod.add + hMod.add + bMod.add).toFixed(2);
+  const totalFobHigh = (parseFloat(totalFobLow) * 1.15).toFixed(2);
 
   const customItem = {
     id: `CUSTOM-3D-${Date.now()}`,
-    title: `Atelier Bespoke: ${lMod.name} Sneaker`,
-    ref: `3D-STUDIO-CONF-${Math.floor(1000 + Math.random() * 9000)}`,
-    category: 'Footwear',
+    title: `3D Atelier: ${mMod.label} (${customizerState.colorName})`,
+    ref: `3D-STUDIO-${Math.floor(1000 + Math.random() * 9000)}`,
+    category: mMod.unit === 'pc' ? 'Bags' : 'Footwear',
     price: `$${totalFobLow} – $${totalFobHigh}`,
     usdLow: parseFloat(totalFobLow),
     usdHigh: parseFloat(totalFobHigh),
     img: 'images/gallery/1787550810891.jpg',
-    specs: `${lMod.name} | ${sMod.name} | ${hMod.name} hardware`
+    specs: `${lMod.name} · ${customizerState.colorName} · ${sMod.name} · ${hMod.name} · ${bMod.name}`
   };
 
   addToBatchRFQ(customItem);
-  openBatchDrawer();
-  showToastNotification(`Added 3D Customizer configuration to RFQ batch!`);
+  toggleBatchDrawer();
 }
 
 function downloadTechPackSummary() {
+  const mMod = modelModifiers[customizerState.model] || modelModifiers['sneaker-minimal'];
   const lMod = leatherPriceModifiers[customizerState.leather] || { name: 'French Box Calf', add: 0 };
   const sMod = solePriceModifiers[customizerState.sole] || { name: 'Margom Cupsole', add: 0 };
   const hMod = hardwareModifiers[customizerState.hardware] || { name: 'Solid Brass', add: 0 };
-  const baseFob = 24.50;
-  const totalFobLow = (baseFob + lMod.add + sMod.add + hMod.add).toFixed(2);
-  const totalFobHigh = ((baseFob + lMod.add + sMod.add + hMod.add) * 1.15).toFixed(2);
+  const bMod = brandingModifiers[customizerState.branding] || { name: 'Blind Debossing', add: 0 };
+
+  const totalFobLow = Math.max(12, mMod.base + lMod.add + sMod.add + hMod.add + bMod.add).toFixed(2);
+  const totalFobHigh = (parseFloat(totalFobLow) * 1.15).toFixed(2);
 
   const techPackText = `=====================================================
-ARUTE MIKA LEATHER ATELIER — PRE-PRODUCTION TECH SPEC
+ARUTEMIKA LEATHER ATELIER — PRE-PRODUCTION TECH SPEC
 Generated via 3D Digital Atelier Customizer Studio
 Timestamp: ${new Date().toISOString()}
 =====================================================
 
 1. PRODUCT CLASSIFICATION
-   Category: Luxury Sneaker / Low-Top Court Trainer
+   Model: ${mMod.label}
    Internal Ref Code: ARU-3D-${Date.now().toString().slice(-6)}
    Origin: Arutemika Craft Atelier (Dhaka Hub, Bangladesh)
    Export Port: Chittagong Sea Port / DAC Air Cargo
 
 2. MATERIAL & COMPONENT SPECIFICATIONS
-   • Upper Leather: ${lMod.name} (Grade A Full-Grain, 1.2-1.4mm thickness)
-   • Outsole: ${sMod.name} (Blake 360° Sidewall Reinforced Stitching)
-   • Hardware & Eyelets: ${hMod.name} (Anti-tarnish, Nickel-free)
-   • Lining: Italian Full-Grain Calfskin / Microfiber Velvet
-   • Footbed: Ortholite High-Rebound Memory Cushion with Arch Support
-   • Stitches per Inch: 8-9 SPI High Density Heavy-Duty Bonded Thread
+   • Primary Leather: ${lMod.name} (1.3–1.6mm full-grain grade)
+   • Colorway: ${customizerState.colorName} (${customizerState.colorHex})
+   • Bottom / Sole: ${sMod.name}
+   • Hardware Finish: ${hMod.name}
+   • Brand Stamping: ${bMod.name}
+   • Stitches per Inch: 8–9 SPI High-Density Bonded Thread
 
 3. COMMERCIAL PRICING & VOLUME TIERS (FOB Chittagong)
-   • 300 - 500 pairs: $${totalFobHigh} / pair
-   • 1,000 - 3,000 pairs: $${totalFobLow} / pair
-   • Sample Lead Time: 7–10 Business Days
-   • Production Capacity: 35,000 pairs / month
+   • 200 – 500 ${mMod.unit}s: $${totalFobHigh} / ${mMod.unit}
+   • 1,000+ ${mMod.unit}s: $${totalFobLow} / ${mMod.unit}
+   • Sample Lead Time: 7–10 Business Days via DHL Express
+   • Bulk Lead Time: 30–45 Days
 
 4. COMPLIANCE & EXPORT BENEFIT
    • EU Preferential Tariff: 0% GSP+ Exemption
    • Japan GSP: 0% Duty with Form A Certificate of Origin
-   • Certifications: LWG Gold-Rated Tannery, BSCI Social Audit
+   • Certifications: LWG-Rated Tannery, BSCI Grade A Audited
 
-For technical pattern submission or CAD shoe lasts, email:
+For technical pattern submission or CAD specs, email:
 b2b@arutemika.com | WhatsApp: +880 1974 518 600
 =====================================================`;
 
@@ -1676,60 +1753,40 @@ b2b@arutemika.com | WhatsApp: +880 1974 518 600
 }
 
 function transferCustomizerToRFQ() {
+  const mMod = modelModifiers[customizerState.model] || modelModifiers['sneaker-minimal'];
   const lMod = leatherPriceModifiers[customizerState.leather] || { name: 'French Box Calf', add: 0 };
   const sMod = solePriceModifiers[customizerState.sole] || { name: 'Margom Cupsole', add: 0 };
   const hMod = hardwareModifiers[customizerState.hardware] || { name: 'Solid Brass', add: 0 };
-  openRFQ('Footwear');
+  const bMod = brandingModifiers[customizerState.branding] || { name: 'Blind Debossing', add: 0 };
+
+  openRFQ(mMod.unit === 'pc' ? 'Multiple' : 'Footwear');
   const msg = document.getElementById('message');
   if (msg) {
-    msg.value = `Hi Arutemika Engineering Team,\n\nI configured this model in your 3D Digital Studio:\n- Leather: ${lMod.name}\n- Sole: ${sMod.name}\n- Hardware: ${hMod.name}\n\nPlease prepare CAD lasts, sample timeline, and quotation for 500 units FOB Chittagong.`;
+    msg.value = `Hi Arutemika Engineering Team,\n\nI configured this model in your 3D Digital Studio:\n- Model: ${mMod.label}\n- Leather: ${lMod.name} (${customizerState.colorName})\n- Sole / Construction: ${sMod.name}\n- Hardware: ${hMod.name}\n- Branding: ${bMod.name}\n\nPlease prepare CAD specs, sample timeline, and quotation for 500 units FOB Chittagong.`;
   }
-}
-
-function setCustomizerLeather(val, btn) {
-  customizerState.leather = val;
-  document.querySelectorAll('#studioLeatherPills .stage-tool-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  update3DStudio();
-}
-
-function setCustomizerSole(val, btn) {
-  customizerState.sole = val;
-  document.querySelectorAll('#studioSolePills .stage-tool-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  update3DStudio();
-}
-
-function setCustomizerHardware(val, btn) {
-  customizerState.hardware = val;
-  document.querySelectorAll('#studioHwPills .stage-tool-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  update3DStudio();
-}
-
-function rotate3DPreview(delta) {
-  customizerState.angle = (customizerState.angle + delta + 360) % 360;
-  const slider = document.getElementById('orbitSlider');
-  if (slider) slider.value = customizerState.angle;
-  update3DStudio();
 }
 
 function update3DStudio() {
-  const baseFob = 24.50;
+  const mMod = modelModifiers[customizerState.model] || modelModifiers['sneaker-minimal'];
   const lMod = leatherPriceModifiers[customizerState.leather] || { name: 'French Box Calf', add: 0 };
   const sMod = solePriceModifiers[customizerState.sole] || { name: 'Margom Cupsole', add: 0 };
   const hMod = hardwareModifiers[customizerState.hardware] || { name: 'Solid Brass', add: 0 };
+  const bMod = brandingModifiers[customizerState.branding] || { name: 'Blind Debossing', add: 0 };
 
-  const totalFobLow = (baseFob + lMod.add + sMod.add + hMod.add).toFixed(2);
-  const totalFobHigh = ((baseFob + lMod.add + sMod.add + hMod.add) * 1.15).toFixed(2);
-
-  const priceEl = document.getElementById('studioFobPrice');
-  if (priceEl) priceEl.textContent = formatConvertedPrice(parseFloat(totalFobLow), parseFloat(totalFobHigh)) + ' / pair';
-
-  const descEl = document.getElementById('studioConfigSummary');
-  if (descEl) {
-    descEl.textContent = `${lMod.name} · ${sMod.name} · ${hMod.name} · Angle: ${customizerState.angle}°`;
+  const totalFobLow = Math.max(12, mMod.base + lMod.add + sMod.add + hMod.add + bMod.add);
+  const priceEl = document.getElementById('calcPriceDisplay');
+  if (priceEl) {
+    priceEl.innerHTML = `${formatConvertedPrice(totalFobLow)} <span class="summary-unit">/ ${mMod.unit}</span>`;
   }
+
+  const moqEl = document.getElementById('calcMoqDisplay');
+  if (moqEl) moqEl.textContent = mMod.moq;
+
+  const badgeEl = document.getElementById('currentModelBadge');
+  if (badgeEl) badgeEl.textContent = mMod.label;
+
+  const degEl = document.getElementById('orbitDegText');
+  if (degEl) degEl.textContent = `${customizerState.angle}°`;
 
   render3DCanvas();
 }
@@ -1740,8 +1797,9 @@ let dragStartX = 0;
 let dragStartAngle = 0;
 
 function init3DCanvasDrag() {
-  const canvas = document.getElementById('studio3dCanvas');
+  const canvas = document.getElementById('customizerCanvas');
   if (!canvas) return;
+  canvas.style.cursor = 'grab';
 
   canvas.addEventListener('mousedown', (e) => {
     is3DDragging = true;
@@ -1762,7 +1820,7 @@ function init3DCanvasDrag() {
   window.addEventListener('mouseup', () => {
     if (is3DDragging) {
       is3DDragging = false;
-      const c = document.getElementById('studio3dCanvas');
+      const c = document.getElementById('customizerCanvas');
       if (c) c.style.cursor = 'grab';
     }
   });
@@ -1790,119 +1848,210 @@ function init3DCanvasDrag() {
 }
 
 function render3DCanvas() {
-  const canvas = document.getElementById('studio3dCanvas');
+  const canvas = document.getElementById('customizerCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const w = canvas.width;
   const h = canvas.height;
 
   ctx.clearRect(0, 0, w, h);
 
-  // Background subtle gradient
-  const grad = ctx.createRadialGradient(w/2, h/2, 40, w/2, h/2, w/1.5);
-  grad.addColorStop(0, '#FAFAFA');
-  grad.addColorStop(1, '#E9E4DF');
+  // Dark industrial stage gradient
+  const grad = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w / 1.4);
+  grad.addColorStop(0, '#1e1e1e');
+  grad.addColorStop(1, '#0e0e0e');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Shadow under shoe
+  // Shadow under product
   ctx.beginPath();
-  ctx.ellipse(w/2, h*0.78, w*0.35, 14, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(42, 20, 22, 0.15)';
+  ctx.ellipse(w / 2, h * 0.78, w * 0.34, 14, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.fill();
 
   ctx.save();
-  ctx.translate(w/2, h/2);
+  ctx.translate(w / 2, h / 2);
   const rad = (customizerState.angle * Math.PI) / 180;
-  ctx.rotate(Math.sin(rad) * 0.08);
+  const scaleX = 0.72 + Math.abs(Math.cos(rad)) * 0.28;
+  ctx.scale(scaleX, 1);
+  ctx.rotate(Math.sin(rad) * 0.06);
 
-  // Leather body color
-  let upperColor = '#8A2D34'; // Default box calf
-  if (customizerState.leather === 'pebble-grain') upperColor = '#241F1C';
-  if (customizerState.leather === 'suede-nubuck') upperColor = '#8D7B68';
-  if (customizerState.leather === 'buttero-cognac') upperColor = '#9A5B32';
-
-  // Sole color
-  let soleColor = '#FDFDFD';
-  if (customizerState.sole === 'margom-gum') soleColor = '#D4A373';
-  if (customizerState.sole === 'blake-leather') soleColor = '#7F4F24';
-  if (customizerState.sole === 'vibram-lug') soleColor = '#1F2421';
-
-  // Draw Outsole
-  ctx.beginPath();
-  ctx.roundRect(-w*0.32, h*0.12, w*0.64, h*0.12, [4, 4, 18, 18]);
-  ctx.fillStyle = soleColor;
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#D4CECA';
-  ctx.stroke();
-
-  // Stitch lines on sole
-  ctx.beginPath();
-  ctx.setLineDash([4, 4]);
-  ctx.moveTo(-w*0.30, h*0.14);
-  ctx.lineTo(w*0.30, h*0.14);
-  ctx.strokeStyle = '#999';
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Draw Shoe Upper
-  ctx.beginPath();
-  ctx.moveTo(-w*0.30, h*0.12);
-  ctx.bezierCurveTo(-w*0.32, -h*0.08, -w*0.15, -h*0.28, w*0.05, -h*0.22);
-  ctx.bezierCurveTo(w*0.20, -h*0.18, w*0.34, -h*0.02, w*0.31, h*0.12);
-  ctx.closePath();
-  ctx.fillStyle = upperColor;
-  ctx.fill();
-
-  // Leather overlay panels & stitches
-  ctx.beginPath();
-  ctx.moveTo(-w*0.15, h*0.12);
-  ctx.bezierCurveTo(-w*0.18, -h*0.15, -w*0.05, -h*0.22, w*0.10, -h*0.18);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-  ctx.stroke();
-
-  // Hardware eyelets
-  let hwColor = '#D4AF37'; // brass
-  if (customizerState.hardware === 'gunmetal') hwColor = '#2B2D42';
+  const upperColor = customizerState.colorHex || '#80461b';
+  let hwColor = '#D4AF37';
   if (customizerState.hardware === 'silver') hwColor = '#E0E1DD';
+  if (customizerState.hardware === 'gunmetal') hwColor = '#2B2D42';
+  if (customizerState.hardware === 'antique') hwColor = '#8B6914';
 
-  for (let i = 0; i < 5; i++) {
+  const isBag = customizerState.model === 'laptop-bag' || customizerState.model === 'tote-bag';
+
+  if (isBag) {
+    const bw = customizerState.model === 'tote-bag' ? w * 0.42 : w * 0.56;
+    const bh = customizerState.model === 'tote-bag' ? h * 0.48 : h * 0.40;
+
+    // Rolled handles
     ctx.beginPath();
-    ctx.arc(-w*0.05 + i * 20, -h*0.14 + i * 10, 4, 0, Math.PI * 2);
-    ctx.fillStyle = hwColor;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.arc(0, -bh / 2, bw * 0.22, Math.PI, 0);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = upperColor;
     ctx.stroke();
+
+    // Bag body
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 14);
+    } else {
+      ctx.rect(-bw / 2, -bh / 2, bw, bh);
+    }
+    ctx.fillStyle = upperColor;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.stroke();
+
+    if (customizerState.model === 'laptop-bag') {
+      // Flap & hardware clasp
+      ctx.beginPath();
+      ctx.moveTo(-bw / 2, -bh / 2 + 12);
+      ctx.lineTo(bw / 2, -bh / 2 + 12);
+      ctx.lineTo(bw / 2, bh * 0.06);
+      ctx.lineTo(-bw / 2, bh * 0.06);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fill();
+
+      ctx.fillStyle = hwColor;
+      ctx.fillRect(-14, bh * 0.02, 28, 16);
+    }
+
+    if (customizerState.wireframe) {
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(-bw / 2 + 10, -bh / 2 + 10, bw - 20, bh - 20);
+      ctx.setLineDash([]);
+    }
+  } else {
+    // Sole color
+    let soleColor = '#FDFDFD';
+    if (customizerState.sole === 'gum') soleColor = '#D4A373';
+    if (customizerState.sole === 'leather') soleColor = '#7F4F24';
+    if (customizerState.sole === 'lug') soleColor = '#1F2421';
+
+    // Draw Outsole
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(-w * 0.32, h * 0.12, w * 0.64, h * 0.12, [4, 4, 18, 18]);
+    } else {
+      ctx.rect(-w * 0.32, h * 0.12, w * 0.64, h * 0.12);
+    }
+    ctx.fillStyle = soleColor;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#C9C2BC';
+    ctx.stroke();
+
+    // Stitch lines on sole
+    ctx.beginPath();
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(-w * 0.30, h * 0.15);
+    ctx.lineTo(w * 0.30, h * 0.15);
+    ctx.strokeStyle = customizerState.wireframe ? '#BE1E2D' : '#999999';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Shoe Upper
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.30, h * 0.12);
+    ctx.bezierCurveTo(-w * 0.32, -h * 0.08, -w * 0.15, -h * 0.28, w * 0.05, -h * 0.22);
+    ctx.bezierCurveTo(w * 0.20, -h * 0.18, w * 0.34, -h * 0.02, w * 0.31, h * 0.12);
+    ctx.closePath();
+    ctx.fillStyle = upperColor;
+    ctx.fill();
+
+    // Leather overlay panels & stitches
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.15, h * 0.12);
+    ctx.bezierCurveTo(-w * 0.18, -h * 0.15, -w * 0.05, -h * 0.22, w * 0.10, -h * 0.18);
+    ctx.lineWidth = customizerState.wireframe ? 3 : 2;
+    if (customizerState.wireframe) ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = customizerState.wireframe ? '#FFFFFF' : 'rgba(255, 255, 255, 0.42)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Hardware eyelets / horsebit
+    if (customizerState.model === 'loafer-horsebit') {
+      ctx.fillStyle = hwColor;
+      ctx.fillRect(-w * 0.04, -h * 0.09, 36, 8);
+    } else {
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(-w * 0.05 + i * 20, -h * 0.14 + i * 10, 4, 0, Math.PI * 2);
+        ctx.fillStyle = hwColor;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+        ctx.stroke();
+      }
+    }
   }
 
   ctx.restore();
 }
 
+function findCatalogItemById(productId) {
+  const resolvedId = specIdAliases[productId] || productId;
+  const baseId = String(resolvedId || '').replace(/-STREAM-\d+$/, '');
+  const streamMatch = allCatalogStreamPool.find(p => p.id === baseId || p.id === resolvedId);
+  if (streamMatch) return streamMatch;
+
+  const jsonPool = Array.isArray(window.arutemikaCatalogItems) ? window.arutemikaCatalogItems : [];
+  const jsonMatch = jsonPool.find(p => (p.id || p.moldNumber) === resolvedId || (p.id || p.moldNumber) === baseId);
+  if (jsonMatch) {
+    const rawImg = jsonMatch.imageUrl || jsonMatch.image || '';
+    const imgPath = rawImg ? rawImg.replace(/^https:\/\/(?:www\.)?arutemika\.com\//i, '').replace(/^\//, '') : '1000022131.jpeg';
+    return {
+      id: jsonMatch.id || jsonMatch.moldNumber,
+      title: jsonMatch.title || 'Arutemika Genuine Leather Specimen',
+      category: jsonMatch.subcategory || jsonMatch.category || 'Leather Goods',
+      ref: jsonMatch.moldNumber || jsonMatch.id,
+      img: imgPath,
+      price: jsonMatch.fobPriceRange || '$25.00 – $35.00',
+      moq: jsonMatch.moq || '200 pcs',
+      specs: jsonMatch.leatherSpec || 'Full-Grain Genuine Cowhide · BSCI Audited & EU REACH'
+    };
+  }
+  return bigCollectionsData.sneakers[0];
+}
+
 function open3DCustomizer(productId) {
-  const baseId = String(productId || '').replace(/-STREAM-\d+$/, '');
-  const item = allCatalogStreamPool.find(p => p.id === baseId || p.id === productId) || bigCollectionsData.sneakers[0];
-  const studioSec = document.getElementById('3d-studio');
+  const item = findCatalogItemById(productId);
+  if (item) {
+    const cat = (item.category || '').toLowerCase();
+    if (cat.includes('tote') || cat.includes('handbag') || cat.includes('bucket')) {
+      selectCustomModel('tote-bag', document.querySelector(".model-btn[onclick*='tote-bag']"));
+    } else if (cat.includes('brief') || cat.includes('messenger') || cat.includes('bag') || cat.includes('crossbody') || cat.includes('backpack')) {
+      selectCustomModel('laptop-bag', document.querySelector(".model-btn[onclick*='laptop-bag']"));
+    }
+  }
+  const studioSec = document.getElementById('customizer');
   if (studioSec) {
     studioSec.scrollIntoView({ behavior: 'smooth' });
     update3DStudio();
   }
 }
 
-function request3DQuote() {
-  const summary = `Configured 3D Customizer Model: ${customizerState.leather}, Sole: ${customizerState.sole}, Hardware: ${customizerState.hardware}`;
-  openRFQ('Footwear');
-  const msg = document.getElementById('message');
-  if (msg) msg.value = `Hi Arutemika,\n\nI configured this custom specification in your 3D Studio:\n- ${summary}\n\nPlease quote FOB Chittagong for 300/500 pairs.`;
-}
-
 // =====================================================
 // 7. SPEC SHEET MODAL ENGINE
 // =====================================================
+const specIdAliases = {
+  'tote-bag': 'ARU-TOT-03',
+  'wallet-bifold': 'ARU-WLT-04',
+  'laptop-bag': 'BRF-01',
+  'file-bag': 'BRF-08'
+};
+
 function openSpecModal(productId) {
-  const baseId = String(productId || '').replace(/-STREAM-\d+$/, '');
-  const item = allCatalogStreamPool.find(p => p.id === baseId || p.id === productId) || bigCollectionsData.sneakers[0];
+  const item = findCatalogItemById(productId);
   const modal = document.getElementById('specModal');
   if (!modal) return;
 
@@ -1918,7 +2067,7 @@ function openSpecModal(productId) {
   if (imgEl) imgEl.src = item.img;
   if (priceEl) priceEl.textContent = `${item.price} / unit`;
   if (moqEl) moqEl.textContent = `MOQ: ${item.moq} · Sample: 7–10 Days`;
-  if (catEl) catEl.textContent = item.category.toUpperCase();
+  if (catEl) catEl.textContent = (item.category || 'Leather Goods').toUpperCase();
 
   modal.style.display = 'flex';
 }
@@ -1953,84 +2102,78 @@ function open3DCustomizerForSpec() {
 // =====================================================
 // 8. LANDED COST & VOLUME MATRIX CALCULATOR
 // =====================================================
-let currentCalcCategory = 'sneakers';
-
 const costMatrixData = {
-  sneakers: { baseFob: 25.00, cbmPer100: 0.45, dutyTariffEu: 0.0, dutyTariffStandard: 0.08, airCostPerUnit: 7.50 },
-  loafers: { baseFob: 28.50, cbmPer100: 0.42, dutyTariffEu: 0.0, dutyTariffStandard: 0.08, airCostPerUnit: 7.00 },
-  briefcase: { baseFob: 38.00, cbmPer100: 0.85, dutyTariffEu: 0.0, dutyTariffStandard: 0.04, airCostPerUnit: 9.50 },
-  tote: { baseFob: 27.00, cbmPer100: 0.65, dutyTariffEu: 0.0, dutyTariffStandard: 0.04, airCostPerUnit: 6.80 },
-  wallet: { baseFob: 6.50, cbmPer100: 0.08, dutyTariffEu: 0.0, dutyTariffStandard: 0.03, airCostPerUnit: 1.20 }
+  sneakers: { baseFob: 25.00, cbmPer100: 0.45, airCostPerUnit: 7.50 },
+  loafers: { baseFob: 28.50, cbmPer100: 0.42, airCostPerUnit: 7.00 },
+  'laptop-bag': { baseFob: 34.00, cbmPer100: 0.85, airCostPerUnit: 9.20 },
+  'tote-bag': { baseFob: 27.50, cbmPer100: 0.65, airCostPerUnit: 6.80 },
+  briefcase: { baseFob: 38.00, cbmPer100: 0.85, airCostPerUnit: 9.50 },
+  wallets: { baseFob: 7.50, cbmPer100: 0.08, airCostPerUnit: 1.20 }
 };
 
-function setCalcCategory(cat, btn) {
-  currentCalcCategory = cat;
-  document.querySelectorAll('#calcCategoryPills .stage-tool-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  calculateLandedCost();
+const portTransitMap = {
+  rotterdam: '20–22 Ocean Days to Rotterdam',
+  hamburg: '22–24 Ocean Days to Hamburg',
+  felixstowe: '21–23 Ocean Days to Felixstowe',
+  valencia: '18–20 Ocean Days to Valencia',
+  antwerp: '20–22 Ocean Days to Antwerp',
+  air: '5–7 Days Air Express (DHL)'
+};
+
+function recalculateLandedCost() {
+  const productType = document.getElementById('calcProductType')?.value || 'sneakers';
+  const qty = parseInt(document.getElementById('calcQuantity')?.value, 10) || 500;
+  const port = document.getElementById('calcPort')?.value || 'rotterdam';
+  const grade = document.getElementById('calcMaterialGrade')?.value || 'fullgrain';
+
+  const data = costMatrixData[productType] || costMatrixData.sneakers;
+
+  let gradeMultiplier = 1.0;
+  if (grade === 'fullgrain') gradeMultiplier = 1.12;
+  if (grade === 'vegtan') gradeMultiplier = 1.20;
+
+  let volumeDiscount = 0;
+  if (qty >= 1000) volumeDiscount = 0.05;
+  if (qty >= 2500) volumeDiscount = 0.09;
+  if (qty >= 5000) volumeDiscount = 0.12;
+
+  const unitFobUsd = data.baseFob * gradeMultiplier * (1 - volumeDiscount);
+  const unitFreightEur = port === 'air' ? data.airCostPerUnit * 0.92 : (qty >= 2500 ? 0.95 : 1.20);
+  const unitHandlingEur = 0.45;
+  const landedUnitEur = unitFobUsd * 0.92 + unitFreightEur + unitHandlingEur;
+
+  const totalCbm = ((data.cbmPer100 * qty) / 100).toFixed(1);
+  const masterCartons = Math.ceil(qty / 20);
+
+  const landedEl = document.getElementById('landedUnitCostEUR');
+  const fobEl = document.getElementById('breakdownFob');
+  const freightEl = document.getElementById('breakdownFreight');
+  const cbmEl = document.getElementById('breakdownCbm');
+  const transitEl = document.getElementById('breakdownTransit');
+
+  if (landedEl) landedEl.textContent = `€${landedUnitEur.toFixed(2)}`;
+  if (fobEl) fobEl.textContent = `$${unitFobUsd.toFixed(2)} USD`;
+  if (freightEl) freightEl.textContent = `€${unitFreightEur.toFixed(2)} EUR`;
+  if (cbmEl) cbmEl.textContent = `${totalCbm} CBM · ${masterCartons} Master Cartons`;
+  if (transitEl) transitEl.textContent = portTransitMap[port] || '20–24 Ocean Days to Port';
 }
 
 function calculateLandedCost() {
-  const qtyInput = document.getElementById('calcQuantity');
-  const freightType = document.getElementById('calcFreightType')?.value || 'ocean';
-  const destination = document.getElementById('calcDestination')?.value || 'EU';
-
-  const qty = parseInt(qtyInput?.value, 10) || 500;
-  const data = costMatrixData[currentCalcCategory] || costMatrixData.sneakers;
-
-  // Volume tier discounts
-  let volumeDiscount = 0;
-  if (qty >= 1000) volumeDiscount = 0.05;
-  if (qty >= 3000) volumeDiscount = 0.09;
-  if (qty >= 5000) volumeDiscount = 0.12;
-
-  const unitFob = data.baseFob * (1 - volumeDiscount);
-  const totalFob = unitFob * qty;
-
-  // Freight calculation
-  let unitFreight = 1.40;
-  if (freightType === 'air') {
-    unitFreight = data.airCostPerUnit;
-  } else {
-    if (qty >= 3000) unitFreight = 0.95; // FCL economies of scale
-  }
-  const totalFreight = unitFreight * qty;
-
-  // Duty (Bangladesh GSP+ gives 0% to EU)
-  let dutyRate = destination === 'EU' ? data.dutyTariffEu : data.dutyTariffStandard;
-  const unitDuty = unitFob * dutyRate;
-  const totalDuty = unitDuty * qty;
-
-  // Insurance & Port Clearance
-  const unitHandling = 0.45;
-  const totalHandling = unitHandling * qty;
-
-  const totalLanded = totalFob + totalFreight + totalDuty + totalHandling;
-  const landedPerUnit = totalLanded / qty;
-
-  // Update UI
-  const totalDisplay = document.getElementById('calcTotalLandedDisplay');
-  const unitDisplay = document.getElementById('calcUnitLandedDisplay');
-  const fobTotalDisplay = document.getElementById('breakdownFobTotal');
-  const freightDisplay = document.getElementById('breakdownFreight');
-  const dutyDisplay = document.getElementById('breakdownDuty');
-  const cbmDisplay = document.getElementById('breakdownCbm');
-
-  if (totalDisplay) totalDisplay.textContent = `€${Math.round(totalLanded * 0.92).toLocaleString()} / $${Math.round(totalLanded).toLocaleString()}`;
-  if (unitDisplay) unitDisplay.textContent = `$${landedPerUnit.toFixed(2)} landed / unit`;
-  if (fobTotalDisplay) fobTotalDisplay.textContent = `$${totalFob.toLocaleString()} ($${unitFob.toFixed(2)} / pc)`;
-  if (freightDisplay) freightDisplay.textContent = `$${Math.round(totalFreight).toLocaleString()} (${freightType.toUpperCase()})`;
-  if (dutyDisplay) dutyDisplay.textContent = destination === 'EU' ? '0% (GSP+ Preferential Exemption)' : `$${Math.round(totalDuty)} (${(dutyRate * 100).toFixed(0)}%)`;
-  
-  const totalCbm = ((data.cbmPer100 * qty) / 100).toFixed(1);
-  const masterCartons = Math.ceil(qty / 20);
-  if (cbmDisplay) cbmDisplay.textContent = `${totalCbm} CBM · ${masterCartons} Master Cartons`;
+  recalculateLandedCost();
 }
 
 function transferCalculatorToRFQ() {
-  const qty = document.getElementById('calcQuantity')?.value || '500';
-  const category = currentCalcCategory;
-  openRFQ('Multiple');
+  const qty = parseInt(document.getElementById('calcQuantity')?.value, 10) || 500;
+  const productType = document.getElementById('calcProductType')?.value || 'sneakers';
+  const catMap = {
+    sneakers: 'Footwear',
+    loafers: 'Footwear',
+    'laptop-bag': 'Laptop Bag',
+    'tote-bag': 'Tote Bag',
+    briefcase: 'File Bag',
+    wallets: 'Wallet'
+  };
+  openRFQ(catMap[productType] || 'Multiple');
   const qtySelect = document.getElementById('quantity');
   if (qtySelect) {
     if (qty >= 3000) qtySelect.value = '3000+';
@@ -2046,53 +2189,53 @@ function transferCalculatorToRFQ() {
 const demoOrdersDatabase = {
   'SNK-2026-NL-012': {
     orderId: "SNK-2026-NL-012",
-    buyer: "VanderBerg Footwear B.V. (Rotterdam, NL)",
-    product: "Full Grain Leather Sneaker — Margom Cupsole",
-    quantity: "1,200 pairs",
-    stage: "In-Line Blake Stitching & Finishing (78% Complete)",
-    etd: "April 18, 2026",
-    progress: 78,
+    buyer: "Rotterdam, NL (Ocean Freight)",
+    product: "Minimalist Box Calf Sneaker",
+    quantity: "600 pairs",
+    stage: "IN PRODUCTION · 75%",
+    etd: "24 Aug 2026",
+    progress: 75,
     steps: [
-      { name: "Leather Tanning & Batch Selection", status: "completed", date: "Mar 12, 2026" },
-      { name: "Laser & Die Cutting (1,200 Pairs)", status: "completed", date: "Mar 20, 2026" },
-      { name: "Upper Stitching & Embossing", status: "completed", date: "Mar 29, 2026" },
-      { name: "360° Blake Sidewall Lasting", status: "active", date: "In Progress (Day 4/6)" },
-      { name: "Final QC & Packaging into Master Cartons", status: "pending", date: "Est. Apr 14" },
-      { name: "FOB Chittagong Port Dispatch", status: "pending", date: "Est. Apr 18" }
+      { name: "French Box Calf Hide Grading & REACH Compliance Test", status: "done", pct: "100%", date: "100% Passed · Certified Azo & Chrome VI free" },
+      { name: "Precision Computerized Pattern Clicker Cutting", status: "done", pct: "100%", date: "All 600 pairs cut with zero waste optimization" },
+      { name: "Upper Skiving, Leather Lining & Precision Stitching", status: "done", pct: "100%", date: "Waxed Italian nylon thread · 600/600 uppers completed" },
+      { name: "Lasting on Italian Last #208 & 360° Sidewall Sole Stitching", status: "active", pct: "75%", date: "450/600 pairs completed · Blake-stitched rubber cupsole" },
+      { name: "Aniline Wax Hand Burnishing & Lacing", status: "pending", pct: "—", date: "Scheduled: in 4 days" },
+      { name: "AQL 1.5 Final Inspection & Custom Box Palletizing", status: "pending", pct: "—", date: "Scheduled: in 8 days" }
     ]
   },
   'LOA-2026-DE-088': {
     orderId: "LOA-2026-DE-088",
-    buyer: "Schmidt & Partner Lederwaren (Hamburg, DE)",
-    product: "Burnished Penny Loafers — Channeled Leather Sole",
+    buyer: "Hamburg, DE (Ocean Freight)",
+    product: "Burnished Penny Loafers — Channeled Sole",
     quantity: "600 pairs",
-    stage: "Final QC Inspection & Master Carton Packaging (92% Complete)",
-    etd: "April 08, 2026",
+    stage: "FINAL QC · 92%",
+    etd: "08 Sep 2026",
     progress: 92,
     steps: [
-      { name: "French Box Calfskin Selection", status: "completed", date: "Feb 28, 2026" },
-      { name: "Clicking & Hand Apron Stitching", status: "completed", date: "Mar 10, 2026" },
-      { name: "Goodyear / Blake Sole Attachment", status: "completed", date: "Mar 22, 2026" },
-      { name: "Hand Burnishing & Edge Dressing", status: "completed", date: "Apr 02, 2026" },
-      { name: "Final AQL 2.5 Quality Inspection", status: "active", date: "Active Inspection" },
-      { name: "Chittagong Vessel Loading (BL Ready)", status: "pending", date: "Apr 08, 2026" }
+      { name: "French Box Calfskin Selection & REACH Check", status: "done", pct: "100%", date: "Passed · LWG Gold Rated Tannery" },
+      { name: "Clicking & Hand Apron Stitching", status: "done", pct: "100%", date: "600/600 pairs lasted" },
+      { name: "Blake Sole Attachment & Channeling", status: "done", pct: "100%", date: "Completed with waxed linen thread" },
+      { name: "Hand Burnishing & Edge Dressing", status: "done", pct: "100%", date: "Completed" },
+      { name: "Final AQL 1.5 Quality Inspection", status: "active", pct: "92%", date: "Active Inspection · Zero Critical Defects" },
+      { name: "Chittagong Vessel Loading (BL Ready)", status: "pending", pct: "—", date: "Scheduled: Sep 2026" }
     ]
   },
   'ORD-2026-EU-047': {
     orderId: "ORD-2026-EU-047",
-    buyer: "Atelier Nordique (Stockholm, SE)",
-    product: "Minimalist Seamless Vegetable Totes & Wallets",
+    buyer: "Stockholm, SE (Ocean Freight)",
+    product: "Minimalist Seamless Veg-Tan Totes & Wallets",
     quantity: "850 pcs",
-    stage: "Raw Leather Acclimatization & Precision Die-Cutting (35% Complete)",
-    etd: "May 02, 2026",
+    stage: "CUTTING & SKIVING · 35%",
+    etd: "18 Sep 2026",
     progress: 35,
     steps: [
-      { name: "Full-Grain Vegetable Leather Sourcing", status: "completed", date: "Mar 28, 2026" },
-      { name: "Pattern Die Cutting & Skiving", status: "active", date: "In Progress" },
-      { name: "Edge Beveling & 3-Layer Edge Painting", status: "pending", date: "Est. Apr 12" },
-      { name: "Hardware Riveting & Rolled Handle Stitching", status: "pending", date: "Est. Apr 20" },
-      { name: "Final Inspection & Cotton Dust Bags", status: "pending", date: "Est. Apr 28" },
-      { name: "Shipment Chittagong to Gothenburg", status: "pending", date: "Est. May 02" }
+      { name: "Full-Grain Vegetable Leather Sourcing", status: "done", pct: "100%", date: "Verified REACH & EUDR Traceable" },
+      { name: "Pattern Die Cutting & Skiving", status: "active", pct: "35%", date: "300/850 panels skived" },
+      { name: "Edge Beveling & 3-Layer Edge Painting", status: "pending", pct: "—", date: "Scheduled: in 6 days" },
+      { name: "Hardware Riveting & Rolled Handle Stitching", status: "pending", pct: "—", date: "Scheduled: in 12 days" },
+      { name: "Final Inspection & Cotton Dust Bags", status: "pending", pct: "—", date: "Scheduled: in 18 days" },
+      { name: "Shipment Chittagong to Gothenburg", status: "pending", pct: "—", date: "Target Sep 2026" }
     ]
   }
 };
@@ -2102,19 +2245,37 @@ function lookupOrder() {
   const code = (input?.value || '').trim().toUpperCase();
   const order = demoOrdersDatabase[code] || demoOrdersDatabase['SNK-2026-NL-012'];
 
-  const headerEl = document.getElementById('trackerOrderHeader');
-  if (headerEl) {
-    headerEl.innerHTML = `
-      <div class="order-field"><strong>Order ID:</strong> ${order.orderId}</div>
-      <div class="order-field"><strong>Client:</strong> ${order.buyer}</div>
-      <div class="order-field"><strong>Product:</strong> ${order.product} (${order.quantity})</div>
-      <div class="order-field"><strong>Current Status:</strong> <span style="color:var(--accent);font-weight:bold;">${order.stage}</span></div>
-      <div class="order-field"><strong>Est. FOB Departure:</strong> ${order.etd}</div>
-    `;
-  }
+  const idEl = document.getElementById('trackIdVal');
+  const prodEl = document.getElementById('trackProductVal');
+  const qtyEl = document.getElementById('trackQtyVal');
+  const buyerEl = document.getElementById('trackBuyerVal');
+  const statusEl = document.getElementById('trackStatusVal');
+  const etaEl = document.getElementById('trackEtaVal');
+  const pctEl = document.getElementById('trackProgressPct');
+  const pBar = document.getElementById('trackProgressBar') || document.querySelector('.progress-fill');
+  const stagesEl = document.getElementById('trackerStagesList');
 
-  const pBar = document.querySelector('.progress-fill');
+  if (idEl) idEl.textContent = order.orderId;
+  if (prodEl) prodEl.textContent = order.product;
+  if (qtyEl) qtyEl.textContent = order.quantity;
+  if (buyerEl) buyerEl.textContent = order.buyer;
+  if (statusEl) statusEl.textContent = order.stage;
+  if (etaEl) etaEl.textContent = order.etd;
+  if (pctEl) pctEl.textContent = `${order.progress}%`;
   if (pBar) pBar.style.width = `${order.progress}%`;
+
+  if (stagesEl && Array.isArray(order.steps)) {
+    stagesEl.innerHTML = order.steps.map(s => `
+      <div class="stage-row">
+        <div class="stage-dot ${s.status === 'done' ? 'done' : (s.status === 'active' ? 'active' : '')}"></div>
+        <div class="stage-info">
+          <div class="stage-name ${s.status === 'pending' ? 'muted' : ''}">${s.name}</div>
+          <div class="stage-date">${s.date}</div>
+        </div>
+        <div class="stage-pct ${s.status === 'pending' ? 'muted' : ''}" ${s.status === 'active' ? 'style="color:var(--green)"' : ''}>${s.pct}</div>
+      </div>
+    `).join('');
+  }
 }
 
 function setTrackerOrder(code) {
@@ -2192,10 +2353,10 @@ function getPhotoCategory(title, idx) {
   if (t.includes('bag') || t.includes('tote') || t.includes('briefcase') || t.includes('wallet') || t.includes('luggage') || t.includes('pocket') || t.includes('passport') || t.includes('case')) {
     return 'bags';
   }
-  if (t.includes('cutting') || t.includes('die') || t.includes('skiving') || t.includes('laser') || t.includes('pattern') || t.includes('hide') || t.includes('tann')) {
-    return 'cutting';
+  if (t.includes('cutting') || t.includes('die') || t.includes('skiving') || t.includes('laser') || t.includes('pattern') || t.includes('hide') || t.includes('tann') || t.includes('leather') || t.includes('calf')) {
+    return 'leather';
   }
-  return 'edges';
+  return 'finishing';
 }
 
 const galleryPhotos = realFactoryPhotosList.map((imgSrc, idx) => {
@@ -2227,7 +2388,7 @@ let activeGalleryCategory = 'all';
 let activeGallerySearch = '';
 
 function setGalleryLayout(mode, btn) {
-  document.querySelectorAll('.gallery-layout-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.layout-toggle-btn, .gallery-layout-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 
   const grid = document.getElementById('photoGallery');
@@ -2244,13 +2405,29 @@ function switchGalleryCategory(cat, btn) {
 }
 
 function filterGalleryPhotos(keyword) {
-  activeGallerySearch = (keyword || '').toLowerCase().trim();
+  const input = document.getElementById('photoSearchInput');
+  const val = keyword !== undefined ? keyword : (input ? input.value : '');
+  activeGallerySearch = String(val || '').toLowerCase().trim();
+  const clearBtn = document.getElementById('photoSearchClear');
+  if (clearBtn) clearBtn.style.display = activeGallerySearch ? 'block' : 'none';
+  renderFilteredGallery();
+}
+
+function clearPhotoSearch() {
+  const input = document.getElementById('photoSearchInput');
+  if (input) input.value = '';
+  const clearBtn = document.getElementById('photoSearchClear');
+  if (clearBtn) clearBtn.style.display = 'none';
+  activeGallerySearch = '';
   renderFilteredGallery();
 }
 
 function getFilteredCraftPhotos() {
   return galleryPhotos.filter(photo => {
-    const matchCat = activeGalleryCategory === 'all' || photo.category === activeGalleryCategory;
+    let matchCat = activeGalleryCategory === 'all' || photo.category === activeGalleryCategory;
+    if (activeGalleryCategory === 'loafers' || activeGalleryCategory === 'sneakers') {
+      matchCat = photo.category === 'footwear' || photo.caption.toLowerCase().includes(activeGalleryCategory.slice(0, -1));
+    }
     const matchSearch = !activeGallerySearch || 
       photo.caption.toLowerCase().includes(activeGallerySearch) ||
       photo.category.toLowerCase().includes(activeGallerySearch) ||
@@ -2264,22 +2441,16 @@ function renderFilteredGallery() {
   if (!grid) return;
 
   const filtered = getFilteredCraftPhotos();
-  const counterEl = document.getElementById('galleryFilterCount');
+  const counterEl = document.getElementById('photoCountDisplay') || document.getElementById('galleryFilterCount');
   if (counterEl) {
-    if (activeGalleryCategory !== 'all' || activeGallerySearch) {
-      counterEl.textContent = `${filtered.length} Photos Matching Filters`;
-      counterEl.style.display = 'inline-block';
-    } else {
-      counterEl.textContent = `${galleryPhotos.length} Master Atelier Photos`;
-      counterEl.style.display = 'inline-block';
-    }
+    counterEl.textContent = `${filtered.length} Photos`;
   }
 
   const itemsToRender = filtered.slice(0, currentGalleryLimit);
 
   if (itemsToRender.length === 0) {
     grid.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--muted);">
         <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">No Atelier Photos Found</p>
         <p style="font-size: 0.9rem;">Try clearing your keyword or selecting "All Atelier".</p>
         <button class="btn-secondary" onclick="resetGalleryFilters()" style="margin-top: 1rem;">Reset Filters</button>
@@ -2295,12 +2466,12 @@ function renderFilteredGallery() {
     const imgSrc = photo.src;
     const titleText = photo.caption;
     return `
-      <div class="photo-item${sizeClass} shimmer-placeholder" data-index="${i}" onclick="openLightboxForFiltered(${i})">
+      <div class="photo-item${sizeClass}" data-index="${i}" onclick="openLightboxForFiltered(${i})">
         <img src="${imgSrc}" alt="${titleText}" loading="lazy" onload="handleImgLoad(this)" onerror="this.src='1000022131.jpeg';handleImgLoad(this);">
         <div class="photo-item-overlay">
           <span class="photo-zoom-hint">${titleText}</span>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <button class="photo-wa-btn" onclick="event.stopPropagation(); quickAddPhotoToBatch('${photo.ref}', '${encodeURIComponent(photo.caption)}', '${photo.src}')" title="Add to RFQ Batch">＋</button>
+            <button class="photo-wa-btn" onclick="event.stopPropagation(); quickAddPhotoToBatch('${photo.ref}', '${encodeURIComponent(photo.caption).replace(/'/g, '%27')}', '${photo.src}')" title="Add to RFQ Batch">＋</button>
             <a class="photo-wa-btn" href="https://wa.me/${WA_NUMBER}?text=Hi%20Arutemika%2C%20inquiry%20regarding%20photo%20%23${photo.ref}%20(${encodeURIComponent(titleText)})" target="_blank" onclick="event.stopPropagation()" title="Ask on WhatsApp">💬</a>
           </div>
         </div>
@@ -2317,8 +2488,10 @@ function renderFilteredGallery() {
 function resetGalleryFilters() {
   activeGalleryCategory = 'all';
   activeGallerySearch = '';
-  const searchInput = document.getElementById('gallerySearchInput');
+  const searchInput = document.getElementById('photoSearchInput') || document.getElementById('gallerySearchInput');
   if (searchInput) searchInput.value = '';
+  const clearBtn = document.getElementById('photoSearchClear');
+  if (clearBtn) clearBtn.style.display = 'none';
   document.querySelectorAll('.gallery-pill-btn').forEach((b, i) => {
     b.classList.toggle('active', i === 0);
   });
@@ -2346,8 +2519,7 @@ function quickAddPhotoToBatch(ref, encodedTitle, src) {
     specs: `Atelier Reference Photo Ref ${ref} | Custom Construction Handover`
   };
   addToBatchRFQ(customItem);
-  openBatchDrawer();
-  showToastNotification(`Added "${title}" to RFQ Batch!`);
+  toggleBatchDrawer();
 }
 
 // =====================================================
@@ -2375,13 +2547,11 @@ function openLightboxCurrentPool() {
   renderLightboxFilmstrip();
   const lb = document.getElementById('lightbox');
   if (lb) lb.classList.add('open');
-  document.body.style.overflow = 'hidden';
 }
 
 function closeLightbox() {
   const lb = document.getElementById('lightbox');
   if (lb) lb.classList.remove('open');
-  document.body.style.overflow = '';
   if (isLightboxZoomed) toggleLightboxZoom();
 }
 
@@ -2409,12 +2579,16 @@ function toggleLightboxZoom() {
   }
 }
 
-function toggleLightboxSpecs() {
+function toggleLightboxSpec() {
   isLightboxSpecsOpen = !isLightboxSpecsOpen;
-  const drawer = document.getElementById('lightboxSpecDrawer');
-  const btn = document.getElementById('lightboxSpecsBtn');
+  const drawer = document.getElementById('lightboxSpecPanel') || document.getElementById('lightboxSpecDrawer');
+  const btn = document.getElementById('lightboxSpecToggleBtn') || document.getElementById('lightboxSpecsBtn');
   if (drawer) drawer.classList.toggle('open', isLightboxSpecsOpen);
   if (btn) btn.classList.toggle('active', isLightboxSpecsOpen);
+}
+
+function toggleLightboxSpecs() {
+  toggleLightboxSpec();
 }
 
 function addLightboxPhotoToBatch() {
@@ -2438,8 +2612,11 @@ function addLightboxPhotoToBatch() {
   };
 
   addToBatchRFQ(customItem);
-  openBatchDrawer();
-  showToastNotification(`Added "${title}" to RFQ batch!`);
+  toggleBatchDrawer();
+}
+
+function addCurrentPhotoToRFQ() {
+  addLightboxPhotoToBatch();
 }
 
 function updateLightbox() {
@@ -2449,16 +2626,14 @@ function updateLightbox() {
 
   const imgEl = document.getElementById('lightboxImg');
   const countEl = document.getElementById('lightboxCounter');
-  const titleEl = document.getElementById('lightboxTitle');
-  const refBadge = document.getElementById('lightboxRefBadge');
   const waBtn = document.getElementById('lightboxWaBtn');
 
-  // Specs drawer fields
-  const grainEl = document.getElementById('lightboxExifGrain');
-  const stitchEl = document.getElementById('lightboxExifStitch');
-  const wsEl = document.getElementById('lightboxExifWorkshop');
-  const bsciEl = document.getElementById('lightboxExifBsci');
-  const qcEl = document.getElementById('lightboxExifQc');
+  // Specs panel fields matching index.html
+  const specDescEl = document.getElementById('lightboxSpecDesc');
+  const stationEl = document.getElementById('lbSpecStation');
+  const leatherEl = document.getElementById('lbSpecLeather');
+  const machineEl = document.getElementById('lbSpecMachine');
+  const standardEl = document.getElementById('lbSpecStandard');
 
   const imgSrc = photo.src || photo.img;
   const titleText = photo.caption || photo.title || `Craft Detail #${currentPhotoIndex + 1}`;
@@ -2475,15 +2650,13 @@ function updateLightbox() {
     }
   }
 
-  if (countEl) countEl.textContent = `${(currentPhotoIndex + 1).toString().padStart(2, '0')} / ${currentGalleryPool.length.toString().padStart(2, '0')}`;
-  if (titleEl) titleEl.textContent = titleText;
-  if (refBadge) refBadge.textContent = refCode;
+  if (countEl) countEl.textContent = `${(currentPhotoIndex + 1).toString().padStart(2, '0')} / ${currentGalleryPool.length.toString().padStart(2, '0')} · ${titleText}`;
 
-  if (grainEl) grainEl.textContent = photo.grain || 'Select Full-Grain Leather (1.2–1.4mm)';
-  if (stitchEl) stitchEl.textContent = photo.stitch || '8.5 SPI High-Tensile Heavy Stitch';
-  if (wsEl) wsEl.textContent = photo.workshop || 'Dhaka SEZ Leather Master Atelier';
-  if (bsciEl) bsciEl.textContent = photo.bsci || 'BSCI Audited & LWG Gold Tannery';
-  if (qcEl) qcEl.textContent = photo.qcScore || '99.4% Pass Rate (AQL 1.5 Quality)';
+  if (specDescEl) specDescEl.textContent = `${titleText} (${refCode}) — ${photo.qcScore || '99.4% Pass Rate (AQL 1.5)'}`;
+  if (stationEl) stationEl.textContent = photo.workshop || 'Dhaka SEZ Atelier';
+  if (leatherEl) leatherEl.textContent = photo.grain || 'Full-Grain Box Calf';
+  if (machineEl) machineEl.textContent = photo.stitch || '8.5 SPI Heavy Stitch';
+  if (standardEl) standardEl.textContent = photo.bsci || 'BSCI · REACH Passed';
 
   if (waBtn) {
     waBtn.href = `https://wa.me/${WA_NUMBER}?text=Hi%20Arutemika%2C%20inquiry%20regarding%20photo%20%23${refCode}%20(${encodeURIComponent(titleText)})`;
@@ -2565,61 +2738,93 @@ function initLightboxPanZoom() {
 // =====================================================
 // QUICK SEARCH & COMMAND PALETTE ENGINE (⌘K / Ctrl+K)
 // =====================================================
-function openQuickSearch() {
-  const modal = document.getElementById('quickSearchModal');
-  const input = document.getElementById('quickSearchInput');
+function openSearchModal() {
+  const modal = document.getElementById('searchModal');
+  const input = document.getElementById('commandSearchInput');
   if (!modal) return;
   modal.style.display = 'flex';
   if (input) {
     input.value = '';
     setTimeout(() => input.focus(), 80);
   }
-  handleGlobalSearch('');
+  handleCommandSearch('');
 }
 
-function closeQuickSearch() {
-  const modal = document.getElementById('quickSearchModal');
+function closeSearchModal() {
+  const modal = document.getElementById('searchModal');
   if (modal) modal.style.display = 'none';
 }
 
-function filterByTag(tag) {
-  const input = document.getElementById('quickSearchInput');
+function fillSearchKeyword(tag) {
+  const input = document.getElementById('commandSearchInput');
   if (input) {
     input.value = tag;
-    handleGlobalSearch(tag);
+    handleCommandSearch(tag);
   }
 }
 
-function handleGlobalSearch(query) {
-  const resultsContainer = document.getElementById('quickSearchResults');
+function getSearchPool() {
+  const base = Array.isArray(allCatalogStreamPool) ? allCatalogStreamPool : [];
+  const jsonItems = Array.isArray(window.arutemikaCatalogItems) ? window.arutemikaCatalogItems : [];
+  const seen = new Set(base.map(i => i.id));
+  const merged = [...base];
+  for (const j of jsonItems) {
+    const id = j.id || j.moldNumber;
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const rawImg = j.imageUrl || j.image || '';
+    merged.push({
+      id,
+      title: j.title || 'Arutemika Leather Specimen',
+      category: j.subcategory || j.category || 'Leather Goods',
+      ref: j.moldNumber || id,
+      img: rawImg ? rawImg.replace(/^https:\/\/(?:www\.)?arutemika\.com\//i, '').replace(/^\//, '') : '1000022131.jpeg',
+      price: j.fobPriceRange || '$25.00 – $35.00',
+      moq: j.moq || '200 pcs',
+      specs: j.leatherSpec || 'Full-Grain Genuine Leather'
+    });
+  }
+  return merged;
+}
+
+function handleCommandSearch(query) {
+  const resultsContainer = document.getElementById('commandSearchResults');
   if (!resultsContainer) return;
 
   const q = (query || '').toLowerCase().trim();
-  const allItems = allCatalogStreamPool || [];
+  const allItems = getSearchPool();
 
-  const matched = q === '' 
-    ? allItems.slice(0, 8) // Show top 8 by default
+  const matched = q === ''
+    ? allItems.slice(0, 8)
     : allItems.filter(item => {
         return (
-          item.title.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.ref.toLowerCase().includes(q) ||
+          (item.id && item.id.toLowerCase().includes(q)) ||
+          (item.title && item.title.toLowerCase().includes(q)) ||
+          (item.category && item.category.toLowerCase().includes(q)) ||
+          (item.ref && item.ref.toLowerCase().includes(q)) ||
           (item.specs && item.specs.toLowerCase().includes(q))
         );
       });
 
   if (matched.length === 0) {
     resultsContainer.innerHTML = `
-      <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+      <div style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
         <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem;">No results found for "${query}"</p>
-        <p style="font-size: 0.85rem;">Try searching for "Loafer", "Sneaker", "Tote", "Buttero", or "Blake".</p>
+        <p style="font-size: 0.85rem;">Try searching for "Crossbody", "Tote", "Briefcase", "Bucket", or "Wallet".</p>
       </div>
     `;
     return;
   }
 
-  resultsContainer.innerHTML = matched.map(item => {
-    const convertedPrice = formatConvertedPrice(item.usdLow, item.usdHigh);
+  resultsContainer.innerHTML = matched.slice(0, 20).map(item => {
+    let usdLow = 24.00;
+    let usdHigh = 28.00;
+    if (item.price) {
+      const m = String(item.price).match(/[\d.]+/g);
+      if (m && m.length >= 1) usdLow = parseFloat(m[0]);
+      if (m && m.length >= 2) usdHigh = parseFloat(m[1]);
+    }
+    const convertedPrice = formatConvertedPrice(usdLow, usdHigh);
     return `
       <div class="search-result-item" onclick="selectSearchResult('${item.id}', '${item.category}')">
         <img class="search-result-thumb" src="${item.img}" alt="${item.title}" onerror="this.src='1000022131.jpeg'">
@@ -2629,30 +2834,40 @@ function handleGlobalSearch(query) {
         </div>
         <div class="search-result-price">${convertedPrice}</div>
         <div class="search-result-actions">
-          <button class="search-action-btn" onclick="event.stopPropagation(); openSpecModal('${item.id}'); closeQuickSearch();" title="View Spec Sheet">Specs</button>
-          <button class="search-action-btn primary" onclick="event.stopPropagation(); addToBatchRFQById('${item.id}'); showToastNotification('Added to Batch RFQ!');" title="Add to Batch RFQ">＋ RFQ</button>
+          <button class="search-action-btn" onclick="event.stopPropagation(); openSpecModal('${item.id}'); closeSearchModal();" title="View Spec Sheet">Specs</button>
+          <button class="search-action-btn primary" onclick="event.stopPropagation(); addToBatchRFQById('${item.id}');" title="Add to Batch RFQ">＋ RFQ</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function selectSearchResult(productId, category) {
-  closeQuickSearch();
-  const el = document.getElementById(productId);
-  if (el) {
+// Legacy aliases
+function openQuickSearch() { openSearchModal(); }
+function closeQuickSearch() { closeSearchModal(); }
+function filterByTag(tag) { fillSearchKeyword(tag); }
+function handleGlobalSearch(query) { handleCommandSearch(query); }
+
+function selectSearchResult(productId) {
+  closeSearchModal();
+  const el = document.getElementById(`card-${productId}`) || document.getElementById(`catalog-card-${productId}`) || document.getElementById(productId);
+  if (el && el.offsetParent !== null) {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.add('highlight-glow');
     setTimeout(() => el.classList.remove('highlight-glow'), 2500);
   } else {
-    // Navigate to section
-    const sec = document.getElementById('collection');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    const mp = document.getElementById('aru-b2b-marketplace');
+    const mpSearch = document.getElementById('aru-mp-search');
+    if (mpSearch) {
+      mpSearch.value = productId;
+      mpSearch.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (mp) mp.scrollIntoView({ behavior: 'smooth' });
   }
 }
 
 function addToBatchRFQById(productId) {
-  const item = allCatalogStreamPool.find(p => p.id === productId);
+  const item = findCatalogItemById(productId);
   if (item) {
     addToBatchRFQ(item);
   }
@@ -2663,26 +2878,46 @@ document.addEventListener('keydown', (e) => {
   // Command+K or Ctrl+K or '/' to open Quick Search
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    const searchModal = document.getElementById('quickSearchModal');
+    const searchModal = document.getElementById('searchModal');
     if (searchModal && searchModal.style.display === 'flex') {
-      closeQuickSearch();
+      closeSearchModal();
     } else {
-      openQuickSearch();
+      openSearchModal();
     }
     return;
   }
 
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+  if (e.key === '/' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
     e.preventDefault();
-    openQuickSearch();
+    openSearchModal();
     return;
   }
 
   // Escape key closes modals in order
   if (e.key === 'Escape') {
-    const searchModal = document.getElementById('quickSearchModal');
+    const searchModal = document.getElementById('searchModal');
     if (searchModal && searchModal.style.display === 'flex') {
-      closeQuickSearch();
+      closeSearchModal();
+      return;
+    }
+    const directModal = document.getElementById('directContactModal');
+    if (directModal && directModal.style.display !== 'none' && directModal.style.display !== '') {
+      closeDirectContactModal();
+      return;
+    }
+    const funnelDrawer = document.getElementById('sampleFunnelDrawer');
+    if (funnelDrawer && funnelDrawer.classList.contains('open')) {
+      closeSampleFunnelModal();
+      return;
+    }
+    const auditModal = document.getElementById('auditSummaryModal');
+    if (auditModal && auditModal.style.display !== 'none' && auditModal.style.display !== '') {
+      closeAuditSummaryModal();
+      return;
+    }
+    const wechatModal = document.getElementById('wechatModal');
+    if (wechatModal && wechatModal.style.display === 'flex') {
+      closeWeChatModal();
       return;
     }
     const compareModal = document.getElementById('compareModal');
@@ -2750,7 +2985,7 @@ function submitRFQ() {
   const message = document.getElementById('message')?.value;
 
   if (!firstName || !email || !productCat) {
-    alert('Please fill in Name, Email and Product Category at minimum.');
+    showToastNotification('⚠️ Please fill in Name, Email and Product Category at minimum.');
     return;
   }
 
@@ -2769,39 +3004,15 @@ function submitRFQ() {
   }, 800);
 }
 
-// Sakura Petals
-function initSakura(count = 14) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const layer = document.createElement('div');
-  layer.className = 'sakura-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < count; i++) {
-    const petal = document.createElement('div');
-    petal.className = 'sakura-petal';
-    const left = Math.random() * 100;
-    const fallDuration = 12 + Math.random() * 10;
-    const swayDuration = 3 + Math.random() * 3;
-    const delay = Math.random() * 15;
-    const size = 8 + Math.random() * 8;
-    petal.style.left = left + 'vw';
-    petal.style.width = size + 'px';
-    petal.style.height = size + 'px';
-    petal.style.animationDuration = `${fallDuration}s, ${swayDuration}s`;
-    petal.style.animationDelay = `${delay}s, ${delay}s`;
-    layer.appendChild(petal);
-  }
-  document.body.appendChild(layer);
-}
+// Sakura layer removed to keep viewport crisp & overlay-free
+function initSakura() {}
 
 // ============================================================
 // DUAL-MARKET REGIONAL TONE & EDITORIAL CONTROLLER (§2)
-// - Japanese Mode (JA): Artisanal 1998 heritage, handmade precision, zero defects, LINE procurement & Tokyo sample dispatches.
-// - Global B2B Mode (EN / DE / NL): Enterprise B2B sourcing, BSCI audit grade A, direct FOB price index, MOQ 200 pcs breakdown.
 // ============================================================
 function updateDualMarketRegionalTone(lang) {
   const isJa = lang === 'ja';
-  
-  // Header micro utility line adjustments
+
   const trust1 = document.getElementById('headerTrustItem1');
   const trust2 = document.getElementById('headerTrustItem2');
   const trust3 = document.getElementById('headerTrustItem3');
@@ -2817,26 +3028,10 @@ function updateDualMarketRegionalTone(lang) {
       trust3.textContent = 'DHL 7–10D DISPATCH';
     }
   }
-
-  // Mobile bottom dock CTA text adjustment
-  const dockCtaMain = document.querySelector('.mobile-bottom-dock .dock-cta-main');
-  const dockCtaSub = document.querySelector('.mobile-bottom-dock .dock-cta-sub');
-  if (dockCtaMain && dockCtaSub) {
-    if (isJa) {
-      dockCtaMain.textContent = 'サンプル依頼 (7–10日でお届け)';
-      dockCtaSub.textContent = 'DHL特急便 · 東京ショールーム直結';
-    } else {
-      dockCtaMain.textContent = 'サンプル依頼 (Request Sample)';
-      dockCtaSub.textContent = 'DHL 7–10D Express · Tokyo & Global';
-    }
-  }
 }
 
 // ============================================================
 // SAMPLE ORDER FUNNEL AUTOMATION (§5)
-// - Step 1: Select Prototype Type (Stock Atelier vs Custom Tech-Pack)
-// - Step 2: Delivery & Logistics (DHL Express 7–10 days turnaround)
-// - Step 3: Direct Contact & Channel Choice (LINE, WhatsApp, Email)
 // ============================================================
 let currentFunnelStep = 1;
 let selectedProtoType = 'stock';
@@ -2847,7 +3042,6 @@ function openSampleFunnelModal() {
   if (backdrop) backdrop.style.display = 'block';
   if (drawer) {
     drawer.classList.add('open');
-    document.body.style.overflow = 'hidden';
   }
   goToFunnelStep(1);
 }
@@ -2858,17 +3052,15 @@ function closeSampleFunnelModal() {
   if (backdrop) backdrop.style.display = 'none';
   if (drawer) {
     drawer.classList.remove('open');
-    document.body.style.overflow = '';
   }
 }
 
 function goToFunnelStep(step) {
   currentFunnelStep = step;
-  
-  // Update step badge & progress bar
+
   const badge = document.getElementById('funnelStepBadge');
   const progress = document.getElementById('funnelProgressBar');
-  
+
   const step1 = document.getElementById('funnelStep1');
   const step2 = document.getElementById('funnelStep2');
   const step3 = document.getElementById('funnelStep3');
@@ -2915,9 +3107,7 @@ function selectProtoType(type, cardEl) {
   }
 }
 
-function updateSelectedSampleStyle(styleId) {
-  // Can be used to sync previews or pricing
-}
+function updateSelectedSampleStyle() {}
 
 function openSampleFunnelForStyle(styleId) {
   openSampleFunnelModal();
@@ -2940,6 +3130,9 @@ function submitSampleFunnel(channel) {
 
   const token = `ART-SMP-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
+  const directWrap = document.getElementById('funnelDirectChannelLinkWrap');
+  if (directWrap) directWrap.innerHTML = '';
+
   if (channel === 'whatsapp') {
     const waText = encodeURIComponent(
       `Hello Arutemika Factory,\nI would like to order a specimen sample.\n\n` +
@@ -2951,28 +3144,23 @@ function submitSampleFunnel(channel) {
       `• Contact: ${name} (${email}, ${phone})\n\n` +
       `Please confirm DHL dispatch timeline and specimen invoice.`
     );
-    window.open(`https://wa.me/${WA_NUMBER}?text=${waText}`, '_blank');
+    const waHref = `https://wa.me/${WA_NUMBER}?text=${waText}`;
+    if (directWrap) {
+      directWrap.innerHTML = `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:inline-flex;">Open WhatsApp Factory Desk ↗</a>`;
+    }
   } else if (channel === 'line') {
-    const lineText = encodeURIComponent(
-      `【Arutemika サンプル試作依頼】\n` +
-      `• 受付番号: ${token}\n` +
-      `• 試作タイプ: ${selectedProtoType === 'stock' ? 'アトリエ現物サンプル' : 'カスタム仕様書OEM'}\n` +
-      `• 対象品目: ${selectedProtoType === 'stock' ? styleText : notes}\n` +
-      `• 配送先: ${country} (DHL特急便 7-10日)\n` +
-      `• 貴社名: ${company}\n` +
-      `• ご担当者様: ${name}様 (${email})\n\n` +
-      `東京ショールーム・バングラデシュ自社工場からの即時手配を希望します。`
-    );
-    window.open(`https://line.me/R/ti/p/@arutemika`, '_blank');
+    const lineHref = `https://line.me/R/ti/p/@arutemika`;
+    if (directWrap) {
+      directWrap.innerHTML = `<a href="${lineHref}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:inline-flex;">Open LINE Tokyo Desk ↗</a>`;
+    }
   }
 
-  // Display success step
   const tokenDisplay = document.getElementById('funnelTokenDisplay');
   if (tokenDisplay) tokenDisplay.textContent = token;
 
   const msgDisplay = document.getElementById('funnelSuccessMessage');
   if (msgDisplay) {
-    msgDisplay.innerHTML = `Your specimen sample request for <strong>${selectedProtoType === 'stock' ? styleText.split('(')[0] : 'Custom Tech-Pack'}</strong> has been registered.<br>Reference Token: <strong style="color:#059669;">${token}</strong>.<br>DHL Express priority turnaround: <strong>7–10 days</strong> to <strong>${country}</strong>.<br>Confirmation dispatched to <em>${email}</em>.`;
+    msgDisplay.innerHTML = `Your specimen sample request for <strong>${selectedProtoType === 'stock' ? styleText.split('(')[0] : 'Custom Tech-Pack'}</strong> has been registered.<br>Reference Token: <strong style="color:var(--green);">${token}</strong>.<br>DHL Express priority turnaround: <strong>7–10 days</strong> to <strong>${country}</strong>.<br>Confirmation dispatched to <em>${email}</em>.`;
   }
 
   goToFunnelStep(4);
@@ -2986,7 +3174,6 @@ function openAuditSummaryModal() {
   const backdrop = document.getElementById('auditSummaryBackdrop');
   if (modal) modal.style.display = 'block';
   if (backdrop) backdrop.style.display = 'block';
-  document.body.style.overflow = 'hidden';
 }
 
 function closeAuditSummaryModal() {
@@ -2994,119 +3181,43 @@ function closeAuditSummaryModal() {
   const backdrop = document.getElementById('auditSummaryBackdrop');
   if (modal) modal.style.display = 'none';
   if (backdrop) backdrop.style.display = 'none';
-  document.body.style.overflow = '';
 }
 
 function downloadAuditOverviewPDF() {
-  // Generate a printable high-resolution compliance executive overview
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert('Please allow popups to view and download the official BSCI Audit Overview PDF.');
-    return;
-  }
+  const content = [
+    'ARUTEMIKA — INDEPENDENT GENUINE LEATHER EXPORTER (BANGLADESH · EST. 1998)',
+    'OFFICIAL COMPLIANCE & AUDIT EXECUTIVE SUMMARY',
+    '========================================================================',
+    '',
+    'Document Token : ART-AUD-2026-BSCI-SMETA',
+    'Facility       : Dhaka Export Processing Zone, Bangladesh',
+    '',
+    'CERTIFICATIONS & ACTIVE AUDITS',
+    '- Amfori BSCI  : GRADE A (Passed — Zero Critical Non-Compliances)',
+    '- SEDEX SMETA  : 4-Pillar Certified (Labor, Health & Safety, Environment, Ethics)',
+    '- EU REACH     : 100% Compliant (0% Azo Dyes, Forbidden Amines & Cr-VI Free)',
+    '- Leather Spec : LWG Gold & Silver Rated Tannery Sourcing',
+    '- EU EUDR      : Traceable Tannery Lot & Deforestation-Free Verification',
+    '',
+    'GOVERNANCE FINDINGS',
+    '1. Child Labor & Young Workers (ILO 138/182): 100% Compliant, Biometric Verification',
+    '2. Fair Remuneration & Wages: Surpasses statutory minimums, automated banking payout',
+    '3. Occupational Health & Safety (ISO 45001): Full PPE, fire safety, ventilated lines',
+    '4. Environmental Protection (ZDHC / REACH): Water-based edge paints & closed-loop ETP',
+    '',
+    'Export Desk: info@arutemika.com | WhatsApp: +880 1974-518600 | arutemika.com'
+  ].join('\n');
 
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Arutemika Leather — Amfori BSCI & SEDEX Audit Executive Summary</title>
-      <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #171717; line-height: 1.6; }
-        .header { border-bottom: 2px solid #171717; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: baseline; }
-        .brand { font-size: 24px; font-weight: 800; letter-spacing: 2px; }
-        .badge { background: #ECFDF5; color: #059669; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 12px; border: 1px solid #A7F3D0; }
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
-        .card { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; padding: 16px; }
-        .k { font-size: 11px; text-transform: uppercase; color: #6B7280; font-family: monospace; }
-        .v { font-size: 18px; font-weight: 700; color: #111827; margin: 4px 0; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
-        th, td { border: 1px solid #E5E7EB; padding: 10px 12px; text-align: left; }
-        th { background: #F3F4F6; }
-        .footer { margin-top: 50px; font-size: 11px; color: #9CA3AF; border-top: 1px solid #E5E7EB; padding-top: 16px; }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <div>
-          <div class="brand">ARUTEMIKA · LEATHER MANUFACTURING</div>
-          <div style="font-size:12px; color:#6B7280;">Dhaka Export Processing Zone, Bangladesh · Established 1998</div>
-        </div>
-        <div class="badge">BSCI GRADE A AUDITED · PASSED</div>
-      </div>
-      
-      <h2>Executive Social Compliance & Audit Verification Sheet</h2>
-      <p>This verification document confirms that Arutemika manufacturing operations maintain active compliance with international labor and environmental standards required for European Union and Japanese wholesale retail import.</p>
-      
-      <div class="grid">
-        <div class="card">
-          <div class="k">Social Accountability Audit</div>
-          <div class="v">Amfori BSCI Grade A</div>
-          <div>Annual surveillance audit passed with zero critical non-compliances.</div>
-        </div>
-        <div class="card">
-          <div class="k">Ethical Trade Membership</div>
-          <div class="v">SEDEX SMETA 4-Pillar</div>
-          <div>Audited labor standards, health & safety, environment, business ethics.</div>
-        </div>
-        <div class="card">
-          <div class="k">Chemical & Leather Safety</div>
-          <div class="v">EU REACH Standard</div>
-          <div>0% forbidden aromatic amines, azo dyes, and chromium VI tested.</div>
-        </div>
-        <div class="card">
-          <div class="k">Tannery Raw Material Origin</div>
-          <div class="v">LWG Gold & Silver Rated</div>
-          <div>Exclusive sourcing from certified environmental management tanneries.</div>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Audit Category</th>
-            <th>Standard Reference</th>
-            <th>Audited Finding</th>
-            <th>Compliance Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Child Labor & Young Workers</td>
-            <td>ILO Conventions 138 & 182</td>
-            <td>Zero child labor, biometric age verification on recruitment</td>
-            <td><strong style="color:#059669;">100% COMPLIANT</strong></td>
-          </tr>
-          <tr>
-            <td>Fair Remuneration & Wages</td>
-            <td>Statutory + Overtime Premium</td>
-            <td>Surpasses minimum wage; automated electronic banking disbursement</td>
-            <td><strong style="color:#059669;">100% COMPLIANT</strong></td>
-          </tr>
-          <tr>
-            <td>Occupational Health & Safety</td>
-            <td>ISO 45001 / SMETA</td>
-            <td>Full PPE, active fire safety committee, certified chemical storage</td>
-            <td><strong style="color:#059669;">100% COMPLIANT</strong></td>
-          </tr>
-          <tr>
-            <td>Environmental Protection</td>
-            <td>EU REACH / ZDHC</td>
-            <td>Water-based edge paints, closed-loop waste water treatment</td>
-            <td><strong style="color:#059669;">100% COMPLIANT</strong></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="footer">
-        Official Document Token: ART-AUD-2026-BSCI-SMETA · Verified by Arutemika Quality Assurance Directorate · Ready for Institutional Audit Review
-      </div>
-      <script>
-        window.onload = function() { window.print(); };
-      </script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Arutemika-BSCI-SEDEX-Audit-Summary.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToastNotification('✓ Downloaded Audit Compliance Sheet');
 }
 
 // ============================================================
@@ -3117,7 +3228,6 @@ function openDirectContactModal() {
   const backdrop = document.getElementById('directContactBackdrop');
   if (modal) modal.style.display = 'block';
   if (backdrop) backdrop.style.display = 'block';
-  document.body.style.overflow = 'hidden';
 }
 
 function closeDirectContactModal() {
@@ -3125,17 +3235,15 @@ function closeDirectContactModal() {
   const backdrop = document.getElementById('directContactBackdrop');
   if (modal) modal.style.display = 'none';
   if (backdrop) backdrop.style.display = 'none';
-  document.body.style.overflow = '';
 }
 
 // =====================================================
 // INITIALIZATION ON DOM READY
 // =====================================================
-window.addEventListener('DOMContentLoaded', () => {
+function initArutemikaPortal() {
   initAllBigCollections();
   renderFilteredGallery();
-  initSakura();
-  calculateLandedCost();
+  recalculateLandedCost();
   update3DStudio();
   init3DCanvasDrag();
   initLightboxPanZoom();
@@ -3143,9 +3251,24 @@ window.addEventListener('DOMContentLoaded', () => {
   updateCompareBar();
   updateBatchDrawer();
 
-  // Initialize saved regional tone
-  const initialLang = localStorage.getItem('arutemika_lang') || 'en';
-  updateDualMarketRegionalTone(initialLang);
+  // Ensure any cached images already complete on initial paint get .loaded
+  document.querySelectorAll('img[onload*="handleImgLoad"]').forEach(img => {
+    if (img.complete && img.naturalWidth > 0) {
+      handleImgLoad(img);
+    }
+  });
+
+  // Apply saved currency & language safely
+  try {
+    if (currentCurrency && currentCurrency !== 'USD') {
+      setCurrency(currentCurrency);
+    }
+  } catch (e) {}
+
+  try {
+    const initialLang = localStorage.getItem('arutemika_lang') || 'en';
+    updateDualMarketRegionalTone(initialLang);
+  } catch (e) {}
 
   // Support direct mold / card deep links from export-catalog.json productUrl
   try {
@@ -3164,5 +3287,102 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
   } catch (e) {}
-});
+}
 
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initArutemikaPortal);
+} else {
+  initArutemikaPortal();
+}
+
+// Explicit global bindings for inline HTML handlers & cross-script modules
+Object.assign(window, {
+  handleImgLoad,
+  setCurrency,
+  setLang,
+  toggleMobileNav,
+  toggleCatalogDropdown,
+  closeCatalogDropdown,
+  openSearchModal,
+  closeSearchModal,
+  handleCommandSearch,
+  fillSearchKeyword,
+  openQuickSearch,
+  closeQuickSearch,
+  toggleBatchDrawer,
+  closeBatchDrawer,
+  addToBatchRFQ,
+  changeBatchQty,
+  removeBatchItem,
+  clearBatchRFQ,
+  openBatchRFQ,
+  shareBatchViaWhatsApp,
+  copyBatchToWeChat,
+  toggleStyleCompare,
+  openCompareModal,
+  closeCompareModal,
+  clearCompare,
+  requestQuoteForComparedStyles,
+  showWeChatModal,
+  openWeChatModal,
+  closeWeChatModal,
+  copyWeChatId,
+  switchFootwearTab,
+  selectCustomModel,
+  onCustomizerMaterialChange,
+  selectColor,
+  selectSole,
+  onCustomizerHardwareChange,
+  onCustomizerBrandingChange,
+  reset3DView,
+  toggleWireframe,
+  set3DAnglePreset,
+  onOrbitSliderChange,
+  addCustomConfigToBatchRFQ,
+  downloadTechPackSummary,
+  transferCustomizerToRFQ,
+  open3DCustomizer,
+  openSpecModal,
+  closeSpecModal,
+  switchSpecTab,
+  requestQuoteFromSpec,
+  open3DCustomizerForSpec,
+  recalculateLandedCost,
+  calculateLandedCost,
+  transferCalculatorToRFQ,
+  lookupOrder,
+  setTrackerOrder,
+  setGalleryLayout,
+  switchGalleryCategory,
+  filterGalleryPhotos,
+  clearPhotoSearch,
+  resetGalleryFilters,
+  loadAllGalleryPhotos,
+  openLightboxForFiltered,
+  openLightbox,
+  closeLightbox,
+  navLightbox,
+  toggleLightboxZoom,
+  toggleLightboxSpec,
+  toggleLightboxSpecs,
+  addCurrentPhotoToRFQ,
+  jumpLightboxTo,
+  filterProducts,
+  openRFQ,
+  submitRFQ,
+  openSampleFunnelModal,
+  closeSampleFunnelModal,
+  goToFunnelStep,
+  selectProtoType,
+  updateSelectedSampleStyle,
+  openSampleFunnelForStyle,
+  submitSampleFunnel,
+  openAuditSummaryModal,
+  closeAuditSummaryModal,
+  downloadAuditOverviewPDF,
+  openDirectContactModal,
+  closeDirectContactModal,
+  activateColNav,
+  loadMoreInfiniteStyles,
+  toggleCardHover
+});

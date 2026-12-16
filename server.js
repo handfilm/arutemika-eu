@@ -37,12 +37,20 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 // Serve static files from workspace root
 app.use(express.static(__dirname, {
-  maxAge: '1h',
-  etag: true
+  maxAge: 0,
+  etag: true,
+  setHeaders: (res, filePath) => {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
 }));
 
-// Fallback to index.html for SPA routes
+// Fallback to index.html for SPA routes (never mask missing JS/CSS/media files as HTML)
 app.get('*', (req, res) => {
+  if (/\.(js|mjs|css|json|map|jpe?g|png|webp|gif|svg|ico|woff2?|ttf)$/i.test(req.path)) {
+    return res.status(404).type('text/plain').send('Not Found');
+  }
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
